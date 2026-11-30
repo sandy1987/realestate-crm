@@ -42,6 +42,11 @@ export const AUDIT_EVENTS = Object.freeze({
   PRIVATE_DATA_UPSERT:  'plot.private.upsert',
   PRIVATE_DATA_UPDATED: 'plot.private.updated',
   PRIVATE_DATA_DELETED: 'plot.private.deleted',
+
+  // Site visit tracking events
+  VISIT_CREATED:        'visit.created',
+  VISIT_UPDATED:        'visit.updated',
+  VISIT_DELETED:        'visit.deleted',
 });
 
 export const ALL_AUDIT_EVENTS = Object.values(AUDIT_EVENTS);

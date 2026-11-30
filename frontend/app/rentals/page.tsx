@@ -23,6 +23,7 @@ import { WhatsAppShareModal } from '@/components/plots/WhatsAppShareModal';
 import { PlotPrivateModal } from '@/components/plots/PlotPrivateModal';
 import { PlotPrivateFormModal } from '@/components/plots/PlotPrivateFormModal';
 import { DeletePlotPrivateModal } from '@/components/plots/DeletePlotPrivateModal';
+import { PlotVisitsModal } from '@/components/visits/PlotVisitsModal';
 import { PlotPrivate } from '@/types/plotPrivate';
 import { formatArea, formatPlotRate, formatCurrency, formatDate } from '@/lib/utils/formatters';
 import {
@@ -40,6 +41,7 @@ import {
   Filter,
   Lock,
   Share2,
+  CalendarCheck,
 } from 'lucide-react';
 
 const RENTAL_PRICE_RANGES = [
@@ -90,6 +92,10 @@ export default function RentalsPage() {
   // WhatsApp share modal state
   const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
   const [selectedForWhatsApp, setSelectedForWhatsApp] = useState<Plot | null>(null);
+
+  // Site visits modal state
+  const [visitsModalOpen, setVisitsModalOpen] = useState(false);
+  const [selectedForVisits, setSelectedForVisits] = useState<Plot | null>(null);
 
   // Private owner/source modal states
   const [privateModalOpen, setPrivateModalOpen] = useState(false);
@@ -577,6 +583,20 @@ export default function RentalsPage() {
                           <Share2 className="h-3.5 w-3.5 text-slate-600" />
                         </Button>
 
+                        {/* Site Visits Button */}
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => {
+                            setSelectedForVisits(p);
+                            setVisitsModalOpen(true);
+                          }}
+                          className="h-8 w-8 p-0 text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50"
+                          title="Site Visits & Customer History"
+                        >
+                          <CalendarCheck className="h-3.5 w-3.5" />
+                        </Button>
+
                         {canReadPrivate && (
                           <Button
                             size="sm"
@@ -731,6 +751,15 @@ export default function RentalsPage() {
           onOpenChange={setDeletePrivateModalOpen}
           plot={selectedForPrivate}
           onSuccess={() => {}}
+        />
+      )}
+
+      {/* Site Visits Modal */}
+      {visitsModalOpen && (
+        <PlotVisitsModal
+          open={visitsModalOpen}
+          onOpenChange={setVisitsModalOpen}
+          plot={selectedForVisits}
         />
       )}
     </div>

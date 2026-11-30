@@ -15,6 +15,7 @@ import colonyRouter from './colony.routes.js';
 import plotRouter from './plot.routes.js';
 import mediaRouter from './media.routes.js';
 import docsRouter from './docs.routes.js';
+import visitRouter from './visit.routes.js';
 
 const router = Router();
 
@@ -48,5 +49,9 @@ router.use('/api/plots', plotRouter);
 // Tenant Media Management (Phase 5 / Cloudinary)
 router.use('/api/v1/media', mediaRouter);
 router.use('/api/media', mediaRouter);
+
+// Tenant Site Visit & Customer Lead Tracking
+router.use('/api/v1/visits', visitRouter);
+router.use('/api/visits', visitRouter);
 
 export default router;

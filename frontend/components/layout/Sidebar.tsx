@@ -68,6 +68,12 @@ const allNavItems: NavItem[] = [
     permissionRequirement: ['agricultural:read', 'plots:read'],
   },
   {
+    name: 'Site Visits',
+    href: '/visits',
+    icon: UserCheck,
+    roleRequirement: 'TENANT_ONLY',
+  },
+  {
     name: 'Firm Management',
     href: '/firm',
     icon: Building2,

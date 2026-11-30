@@ -23,6 +23,7 @@ import { WhatsAppShareModal } from '@/components/plots/WhatsAppShareModal';
 import { PlotPrivateModal } from '@/components/plots/PlotPrivateModal';
 import { PlotPrivateFormModal } from '@/components/plots/PlotPrivateFormModal';
 import { DeletePlotPrivateModal } from '@/components/plots/DeletePlotPrivateModal';
+import { PlotVisitsModal } from '@/components/visits/PlotVisitsModal';
 import { PlotPrivate } from '@/types/plotPrivate';
 import { formatArea, formatPlotRate, formatCurrency, formatDate } from '@/lib/utils/formatters';
 import {
@@ -40,6 +41,7 @@ import {
   Filter,
   Lock,
   Share2,
+  CalendarCheck,
 } from 'lucide-react';
 
 const PLOT_PRICE_RANGES = [
@@ -92,6 +94,10 @@ export default function PlotsPage() {
   // WhatsApp share modal state
   const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
   const [selectedPlotForWhatsApp, setSelectedPlotForWhatsApp] = useState<Plot | null>(null);
+
+  // Site visits modal state
+  const [visitsModalOpen, setVisitsModalOpen] = useState(false);
+  const [selectedPlotForVisits, setSelectedPlotForVisits] = useState<Plot | null>(null);
 
   // Private owner/source modal states
   const [privateModalOpen, setPrivateModalOpen] = useState(false);
@@ -655,6 +661,19 @@ export default function PlotsPage() {
                             <path d="M12.031 2C6.516 2 2.027 6.488 2.027 12c0 1.93.551 3.734 1.508 5.267L2 22l4.871-1.488A9.92 9.92 0 0 0 12.03 22c5.517 0 10.007-4.488 10.007-10s-4.49-10-10.006-10zm5.859 14.167c-.246.688-1.433 1.328-1.973 1.383-.51.055-1.168.082-3.375-.828-2.656-1.094-4.363-3.797-4.496-3.973-.133-.176-1.082-1.441-1.082-2.742 0-1.305.688-1.945.934-2.211.246-.266.535-.332.715-.332.179 0 .359 0 .515.012.168.012.395-.066.617.473.23.559.789 1.922.859 2.063.07.141.117.309.023.496-.094.188-.141.305-.281.473-.141.168-.297.375-.426.504-.145.145-.297.305-.129.594.168.289.746 1.234 1.602 1.996 1.102.98 2.031 1.285 2.32 1.426.289.141.457.121.625-.07.168-.191.719-.836.91-1.125.191-.289.383-.242.641-.148.258.094 1.637.773 1.918.914.281.141.469.211.539.328.07.117.07.68-.176 1.368z" />
                           </svg>
                         </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => {
+                            setSelectedPlotForVisits(plot);
+                            setVisitsModalOpen(true);
+                          }}
+                          aria-label={`View site visits for ${plot.plotRef}`}
+                          className="h-8 w-8 p-0 text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50"
+                          title="Site Visits & Customer History"
+                        >
+                          <CalendarCheck className="h-3.5 w-3.5" />
+                        </Button>
                         {canReadPrivate && (
                           <Button
                             size="sm"
@@ -816,6 +835,15 @@ export default function PlotsPage() {
           open={whatsappModalOpen}
           onOpenChange={setWhatsappModalOpen}
           plot={selectedPlotForWhatsApp}
+        />
+      )}
+
+      {/* Site Visits Modal */}
+      {visitsModalOpen && (
+        <PlotVisitsModal
+          open={visitsModalOpen}
+          onOpenChange={setVisitsModalOpen}
+          plot={selectedPlotForVisits}
         />
       )}
     </div>

@@ -23,6 +23,7 @@ import { WhatsAppShareModal } from '@/components/plots/WhatsAppShareModal';
 import { PlotPrivateModal } from '@/components/plots/PlotPrivateModal';
 import { PlotPrivateFormModal } from '@/components/plots/PlotPrivateFormModal';
 import { DeletePlotPrivateModal } from '@/components/plots/DeletePlotPrivateModal';
+import { PlotVisitsModal } from '@/components/visits/PlotVisitsModal';
 import { PlotPrivate } from '@/types/plotPrivate';
 import { formatPlotRate, formatDate } from '@/lib/utils/formatters';
 import {
@@ -41,6 +42,7 @@ import {
   Lock,
   Share2,
   Building,
+  CalendarCheck,
 } from 'lucide-react';
 
 const HOUSE_PRICE_RANGES = [
@@ -92,6 +94,10 @@ export default function HousesPage() {
   // WhatsApp share modal state
   const [whatsappModalOpen, setWhatsappModalOpen] = useState(false);
   const [selectedForWhatsApp, setSelectedForWhatsApp] = useState<Plot | null>(null);
+
+  // Site visits modal state
+  const [visitsModalOpen, setVisitsModalOpen] = useState(false);
+  const [selectedForVisits, setSelectedForVisits] = useState<Plot | null>(null);
 
   // Private owner modal states
   const [privateModalOpen, setPrivateModalOpen] = useState(false);
@@ -630,6 +636,20 @@ export default function HousesPage() {
                           <Share2 className="h-3.5 w-3.5" />
                         </Button>
 
+                        {/* Site Visits Button */}
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => {
+                            setSelectedForVisits(prop);
+                            setVisitsModalOpen(true);
+                          }}
+                          className="h-8 w-8 p-0 text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50"
+                          title="Site Visits & Customer History"
+                        >
+                          <CalendarCheck className="h-3.5 w-3.5" />
+                        </Button>
+
                         {/* View Details */}
                         <Button
                           size="sm"
@@ -796,6 +816,15 @@ export default function HousesPage() {
           onOpenChange={setDeletePrivateModalOpen}
           plot={selectedForPrivate}
           onSuccess={handleRefresh}
+        />
+      )}
+
+      {/* Site Visits Modal */}
+      {visitsModalOpen && (
+        <PlotVisitsModal
+          open={visitsModalOpen}
+          onOpenChange={setVisitsModalOpen}
+          plot={selectedForVisits}
         />
       )}
     </div>
