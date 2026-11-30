@@ -185,16 +185,42 @@ export async function listPlots({ firmId, query = {}, user = null }) {
 
   const { page, limit, skip, sortBy, sortOrder } = parsePagination(query, allowedSortFields);
 
-  const filter = { firmId };
+  const filter = {};
 
-  // Role-based scoping: FIRM_STAFF only sees their own plots
+  // Cross-Firm Sharing Scoping:
+  // If user is FIRM_ADMIN and SuperAdmin has granted sharedFirmAccess, allow viewing partner firm listings
+  let accessibleFirmIds = [firmId];
+  if (user && user.role === 'FIRM_ADMIN') {
+    const currentFirm = await Firm.findById(firmId).select('sharedFirmAccess');
+    if (currentFirm?.sharedFirmAccess && currentFirm.sharedFirmAccess.length > 0) {
+      accessibleFirmIds = [firmId, ...currentFirm.sharedFirmAccess];
+    }
+  }
+
+  // Determine firm filtering based on user role and optional sourceScope query ('all' | 'own' | 'partner')
   if (user && user.role === 'FIRM_STAFF') {
+    // FIRM_STAFF is strictly locked to their own firm and their own records
+    filter.firmId = firmId;
     filter.createdBy = user.id;
-  } else if (query.advisorId || query.createdBy) {
-    // Admin filtering by a specific advisor/creator
-    const targetAdvisor = (query.advisorId || query.createdBy).trim();
-    if (isValidObjectId(targetAdvisor)) {
-      filter.createdBy = targetAdvisor;
+  } else {
+    // FIRM_ADMIN logic
+    if (query.sourceScope === 'own') {
+      filter.firmId = firmId;
+    } else if (query.sourceScope === 'partner' && accessibleFirmIds.length > 1) {
+      const partnerIds = accessibleFirmIds.filter((id) => id.toString() !== firmId.toString());
+      filter.firmId = { $in: partnerIds };
+    } else if (accessibleFirmIds.length > 1) {
+      filter.firmId = { $in: accessibleFirmIds };
+    } else {
+      filter.firmId = firmId;
+    }
+
+    if (query.advisorId || query.createdBy) {
+      // Admin filtering by a specific advisor/creator
+      const targetAdvisor = (query.advisorId || query.createdBy).trim();
+      if (isValidObjectId(targetAdvisor)) {
+        filter.createdBy = targetAdvisor;
+      }
     }
   }
 
@@ -366,6 +392,7 @@ export async function listPlots({ firmId, query = {}, user = null }) {
     Plot.countDocuments(filter),
     Plot.find(filter)
       .populate('createdBy', 'firstName lastName email role')
+      .populate('firmId', 'name slug')
       .sort({ [sortBy]: sortOrder === 'asc' ? 1 : -1 })
       .skip(skip)
       .limit(limit),
@@ -378,7 +405,7 @@ export async function listPlots({ firmId, query = {}, user = null }) {
 }
 
 /**
- * Retrieves a single plot by database resource ID, strictly scoped to the authenticated firm.
+ * Retrieves a single plot by database resource ID, strictly scoped to the authenticated firm or SuperAdmin-shared partner firms.
  */
 export async function getPlotById({ plotId, firmId, user = null }) {
   if (!isValidObjectId(plotId)) {
@@ -388,12 +415,24 @@ export async function getPlotById({ plotId, firmId, user = null }) {
     throw error;
   }
 
-  const query = { _id: plotId, firmId };
-  if (user && user.role === 'FIRM_STAFF') {
-    query.createdBy = user.id;
+  let allowedFirmIds = [firmId];
+  if (user && user.role === 'FIRM_ADMIN') {
+    const currentFirm = await Firm.findById(firmId).select('sharedFirmAccess');
+    if (currentFirm?.sharedFirmAccess && currentFirm.sharedFirmAccess.length > 0) {
+      allowedFirmIds = [firmId, ...currentFirm.sharedFirmAccess];
+    }
   }
 
-  const plot = await Plot.findOne(query).populate('createdBy', 'firstName lastName email role');
+  const query = { _id: plotId, firmId: { $in: allowedFirmIds } };
+  if (user && user.role === 'FIRM_STAFF') {
+    query.createdBy = user.id;
+    query.firmId = firmId;
+  }
+
+  const plot = await Plot.findOne(query)
+    .populate('createdBy', 'firstName lastName email role')
+    .populate('firmId', 'name slug');
+
   if (!plot) {
     const error = new Error('Plot not found');
     error.statusCode = 404;
@@ -401,7 +440,6 @@ export async function getPlotById({ plotId, firmId, user = null }) {
     throw error;
   }
 
-  await plot.populate('createdBy', 'firstName lastName email role');
   return plot.toSafeObject();
 }
 

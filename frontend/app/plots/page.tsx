@@ -39,6 +39,7 @@ import {
   ChevronRight,
   Filter,
   Lock,
+  Share2,
 } from 'lucide-react';
 
 const PLOT_PRICE_RANGES = [
@@ -76,6 +77,7 @@ export default function PlotsPage() {
   const [rateTypeFilter, setRateTypeFilter] = useState<string>('all');
   const [priceRangeFilter, setPriceRangeFilter] = useState<string>('all');
   const [activeFilter, setActiveFilter] = useState<'all' | 'true' | 'false'>('all');
+  const [sourceScopeFilter, setSourceScopeFilter] = useState<'all' | 'own' | 'partner'>('all');
   const [page, setPage] = useState(1);
   const limit = 10;
 
@@ -147,7 +149,8 @@ export default function PlotsPage() {
       targetStatus: string,
       targetRateType: string,
       targetPriceRange: string,
-      targetActive: 'all' | 'true' | 'false'
+      targetActive: 'all' | 'true' | 'false',
+      targetSourceScope: 'all' | 'own' | 'partner' = 'all'
     ) => {
       if (isPlatformAdmin || !canRead) {
         setIsLoading(false);
@@ -173,6 +176,7 @@ export default function PlotsPage() {
           rateMin: selectedRange && 'min' in selectedRange ? selectedRange.min : undefined,
           rateMax: selectedRange && 'max' in selectedRange ? selectedRange.max : undefined,
           isActive: targetActive === 'all' ? undefined : targetActive,
+          sourceScope: targetSourceScope === 'all' ? undefined : targetSourceScope,
           sortBy: 'createdAt',
           sortOrder: 'desc',
         });
@@ -202,7 +206,7 @@ export default function PlotsPage() {
       // Yield to next microtask so setState is not invoked synchronously within effect render
       await Promise.resolve();
       if (isMounted) {
-        void executeFetch(page, search, colonyFilter, advisorFilter, statusFilter, rateTypeFilter, priceRangeFilter, activeFilter);
+        void executeFetch(page, search, colonyFilter, advisorFilter, statusFilter, rateTypeFilter, priceRangeFilter, activeFilter, sourceScopeFilter);
       }
     }
 
@@ -211,12 +215,17 @@ export default function PlotsPage() {
     return () => {
       isMounted = false;
     };
-  }, [page, search, colonyFilter, advisorFilter, statusFilter, rateTypeFilter, priceRangeFilter, activeFilter, executeFetch]);
+  }, [page, search, colonyFilter, advisorFilter, statusFilter, rateTypeFilter, priceRangeFilter, activeFilter, sourceScopeFilter, executeFetch]);
 
   // Refresh handler
   const handleRefresh = useCallback(() => {
-    void executeFetch(page, search, colonyFilter, advisorFilter, statusFilter, rateTypeFilter, priceRangeFilter, activeFilter);
-  }, [executeFetch, page, search, colonyFilter, advisorFilter, statusFilter, rateTypeFilter, priceRangeFilter, activeFilter]);
+    void executeFetch(page, search, colonyFilter, advisorFilter, statusFilter, rateTypeFilter, priceRangeFilter, activeFilter, sourceScopeFilter);
+  }, [executeFetch, page, search, colonyFilter, advisorFilter, statusFilter, rateTypeFilter, priceRangeFilter, activeFilter, sourceScopeFilter]);
+
+  const handleSourceScopeChange = (scope: 'all' | 'own' | 'partner') => {
+    setSourceScopeFilter(scope);
+    setPage(1);
+  };
 
   // Handle filter changes (resets pagination to page 1)
   const handleSearchChange = (value: string) => {
@@ -472,6 +481,19 @@ export default function PlotsPage() {
             <option value="true">Active Only</option>
             <option value="false">Inactive Only</option>
           </select>
+
+          {/* Inventory Source Scope (Firm Admin Only) */}
+          {isFirmAdmin && (
+            <select
+              value={sourceScopeFilter}
+              onChange={(e) => handleSourceScopeChange(e.target.value as 'all' | 'own' | 'partner')}
+              className="h-8 rounded-lg border border-indigo-200 bg-indigo-50/50 px-2.5 py-1 text-xs text-indigo-900 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              <option value="all">All Inventory</option>
+              <option value="own">My Firm Only</option>
+              <option value="partner">Partner Firms Only</option>
+            </select>
+          )}
         </div>
       </div>
 
@@ -529,11 +551,20 @@ export default function PlotsPage() {
               {plots.map((plot) => {
                 const colony = plot.colonyId ? colonies.find((c) => c.id === plot.colonyId) : null;
                 const hasVideo = Boolean(plot.videoUrl || plot.video?.url);
+                const isExternalPartner = Boolean(plot.firmId && user?.firmId && plot.firmId !== user.firmId);
 
                 return (
                   <TableRow key={plot.id}>
                     <TableCell>
                       <div className="font-semibold text-slate-900">{plot.plotRef || plot.plotId}</div>
+                      {isExternalPartner && (
+                        <div className="mt-0.5">
+                          <span className="inline-flex items-center gap-1 text-[9px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded">
+                            <Share2 className="h-2.5 w-2.5" />
+                            Partner: {plot.firm?.name || 'Partner Firm'}
+                          </span>
+                        </div>
+                      )}
                       {plot.description && (
                         <p className="text-[11px] text-slate-500 truncate max-w-xs">{plot.description}</p>
                       )}
@@ -630,13 +661,21 @@ export default function PlotsPage() {
                             variant="ghost"
                             onClick={() => handleViewPrivate(plot)}
                             aria-label={`View confidential details for ${plot.plotRef}`}
-                            className="h-8 w-8 p-0 text-amber-600 hover:text-amber-800 hover:bg-amber-50"
-                            title="View confidential owner & source"
+                            className={`h-8 w-8 p-0 ${
+                              isExternalPartner
+                                ? 'text-indigo-500 hover:text-indigo-700 hover:bg-indigo-50'
+                                : 'text-amber-600 hover:text-amber-800 hover:bg-amber-50'
+                            }`}
+                            title={
+                              isExternalPartner
+                                ? 'External Partner Property (Owner details confidential)'
+                                : 'View confidential owner & source'
+                            }
                           >
                             <Lock className="h-3.5 w-3.5" />
                           </Button>
                         )}
-                        {canWrite && (
+                        {canWrite && !isExternalPartner && (
                           <Button
                             size="sm"
                             variant="ghost"
@@ -648,7 +687,7 @@ export default function PlotsPage() {
                             <Edit2 className="h-3.5 w-3.5 text-slate-600" />
                           </Button>
                         )}
-                        {canDelete && (
+                        {canDelete && !isExternalPartner && (
                           <Button
                             size="sm"
                             variant="ghost"

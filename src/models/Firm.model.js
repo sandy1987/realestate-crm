@@ -90,6 +90,13 @@ const firmSchema = new mongoose.Schema(
       },
     },
 
+    sharedFirmAccess: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Firm',
+      },
+    ],
+
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -145,6 +152,21 @@ firmSchema.methods.toSafeObject = function () {
       hasApiSecret: Boolean(this.cloudinary?.apiSecret),
     },
     createdBy: this.createdBy ? this.createdBy.toString() : null,
+    sharedFirmAccess: Array.isArray(this.sharedFirmAccess)
+      ? this.sharedFirmAccess
+          .map((f) => {
+            if (f && typeof f === 'object' && f.name) {
+              return {
+                id: f._id ? f._id.toString() : String(f.id),
+                name: f.name,
+                slug: f.slug,
+                isActive: f.isActive,
+              };
+            }
+            return f ? f.toString() : null;
+          })
+          .filter(Boolean)
+      : [],
     createdAt: this.createdAt,
     updatedAt: this.updatedAt,
   };

@@ -97,12 +97,19 @@ export interface PlotCreator {
   role: string;
 }
 
+export interface PlotFirmSummary {
+  id: string;
+  name: string;
+  slug: string;
+}
+
 export interface Plot {
   id: string;
   _id?: string;
   plotId: string;
   plotRef: string;
   firmId: string;
+  firm?: PlotFirmSummary | null;
   colonyId: string | null;
   plotDate: string | null;
   size: number;
@@ -266,4 +273,5 @@ export interface PlotQueryParams {
   bhk?: string;
   advisorId?: string;
   createdBy?: string;
+  sourceScope?: 'all' | 'own' | 'partner';
 }

@@ -84,4 +84,11 @@ export const platformFirmsApi = {
     );
     return res.data;
   },
+  /**
+   * Updates cross-firm inventory sharing permissions for a firm.
+   */
+  async updateFirmSharing(firmId: string, sharedFirmAccess: string[]): Promise<Firm> {
+    const res = await apiClient.put<Firm>(`/platform/firms/${firmId}/sharing`, { sharedFirmAccess });
+    return res.data;
+  },
 };

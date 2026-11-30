@@ -413,11 +413,25 @@ plotSchema.methods.toSafeObject = function () {
     updatedById = this.updatedBy._id ? this.updatedBy._id.toString() : this.updatedBy.toString();
   }
 
+  let firm = null;
+  let firmIdStr = '';
+  if (this.firmId && typeof this.firmId === 'object' && this.firmId.name) {
+    firmIdStr = this.firmId._id ? this.firmId._id.toString() : String(this.firmId.id || '');
+    firm = {
+      id: firmIdStr,
+      name: this.firmId.name,
+      slug: this.firmId.slug,
+    };
+  } else if (this.firmId) {
+    firmIdStr = this.firmId._id ? this.firmId._id.toString() : this.firmId.toString();
+  }
+
   return {
     id: this._id.toString(),
     plotId: this.plotRef,
     plotRef: this.plotRef,
-    firmId: this.firmId.toString(),
+    firmId: firmIdStr,
+    firm,
     colonyId: this.colonyId ? this.colonyId.toString() : null,
     plotDate: this.plotDate || null,
     category: this.category || 'plot',

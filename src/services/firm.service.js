@@ -130,6 +130,7 @@ export async function listFirms(query = {}) {
   const [total, firms] = await Promise.all([
     Firm.countDocuments(filter),
     Firm.find(filter)
+      .populate('sharedFirmAccess', 'name slug isActive')
       .sort({ [sortBy]: sortOrder === 'asc' ? 1 : -1 })
       .skip(skip)
       .limit(limit),
@@ -155,7 +156,7 @@ export async function getFirmById(firmId) {
     throw error;
   }
 
-  const firm = await Firm.findById(firmId);
+  const firm = await Firm.findById(firmId).populate('sharedFirmAccess', 'name slug isActive');
   if (!firm) {
     const error = new Error('Firm not found');
     error.statusCode = 404;
@@ -180,7 +181,7 @@ export async function suspendFirm(firmId) {
     throw error;
   }
 
-  const firm = await Firm.findById(firmId);
+  const firm = await Firm.findById(firmId).populate('sharedFirmAccess', 'name slug isActive');
   if (!firm) {
     const error = new Error('Firm not found');
     error.statusCode = 404;
@@ -217,7 +218,7 @@ export async function activateFirm(firmId) {
     throw error;
   }
 
-  const firm = await Firm.findById(firmId);
+  const firm = await Firm.findById(firmId).populate('sharedFirmAccess', 'name slug isActive');
   if (!firm) {
     const error = new Error('Firm not found');
     error.statusCode = 404;
@@ -268,7 +269,7 @@ export async function updateFirmCloudinary(firmId, { cloudName, apiKey, apiSecre
   }
 
   // 2. Persist to firm document
-  const firm = await Firm.findById(firmId);
+  const firm = await Firm.findById(firmId).populate('sharedFirmAccess', 'name slug isActive');
   if (!firm) {
     const error = new Error('Firm not found');
     error.statusCode = 404;
@@ -302,7 +303,7 @@ export async function resetFirmCloudinary(firmId) {
     throw error;
   }
 
-  const firm = await Firm.findById(firmId);
+  const firm = await Firm.findById(firmId).populate('sharedFirmAccess', 'name slug isActive');
   if (!firm) {
     const error = new Error('Firm not found');
     error.statusCode = 404;
@@ -363,6 +364,66 @@ export async function testFirmCloudinary(firmId, inputCredentials = null) {
   });
 }
 
+/**
+ * Updates cross-firm inventory sharing permissions for a firm (SUPER_ADMIN only).
+ *
+ * @param {string} firmId
+ * @param {object} params
+ * @param {string[]} params.sharedFirmAccess
+ * @param {string|null} [actorUserId]
+ * @returns {Promise<object>}
+ */
+export async function updateFirmSharing(firmId, { sharedFirmAccess = [] }, actorUserId = null) {
+  if (!isValidObjectId(firmId)) {
+    const error = new Error('Invalid firm identifier format');
+    error.statusCode = 400;
+    error.code = 'INVALID_IDENTIFIER';
+    throw error;
+  }
+
+  const firm = await Firm.findById(firmId);
+  if (!firm) {
+    const error = new Error('Firm not found');
+    error.statusCode = 404;
+    error.code = 'FIRM_NOT_FOUND';
+    throw error;
+  }
+
+  // Sanitize IDs and prevent self-reference
+  const sanitizedIds = (sharedFirmAccess || [])
+    .map((id) => (typeof id === 'string' ? id.trim() : String(id || '')))
+    .filter((id) => isValidObjectId(id) && id !== firmId.toString());
+
+  // Verify all target partner firms exist
+  if (sanitizedIds.length > 0) {
+    const validCount = await Firm.countDocuments({ _id: { $in: sanitizedIds } });
+    if (validCount !== sanitizedIds.length) {
+      const error = new Error('One or more selected partner firms do not exist');
+      error.statusCode = 400;
+      error.code = 'INVALID_PARTNER_FIRM';
+      throw error;
+    }
+  }
+
+  firm.sharedFirmAccess = sanitizedIds;
+  await firm.save();
+
+  if (actorUserId) {
+    await recordAuditEvent({
+      eventType: 'FIRM_SHARING_UPDATED',
+      actorUserId,
+      firmId,
+      resourceType: 'firm',
+      resourceId: firm._id.toString(),
+      action: 'update',
+      metadata: { sharedFirmCount: sanitizedIds.length, sharedFirmAccess: sanitizedIds },
+    });
+  }
+
+  await firm.populate('sharedFirmAccess', 'name slug isActive');
+  return firm.toSafeObject();
+}
+
 export default {
   provisionFirm,
   listFirms,
@@ -372,4 +433,5 @@ export default {
   updateFirmCloudinary,
   resetFirmCloudinary,
   testFirmCloudinary,
+  updateFirmSharing,
 };

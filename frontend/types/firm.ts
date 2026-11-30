@@ -20,6 +20,13 @@ export interface FirmCloudinaryConfig {
   hasApiSecret?: boolean;
 }
 
+export interface SharedFirmSummary {
+  id: string;
+  name: string;
+  slug: string;
+  isActive?: boolean;
+}
+
 export interface Firm {
   id: string;
   _id?: string;
@@ -30,9 +37,14 @@ export interface Firm {
   isActive: boolean;
   settings: FirmSettings;
   cloudinary?: FirmCloudinaryConfig;
+  sharedFirmAccess?: (string | SharedFirmSummary)[];
   createdBy?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface UpdateFirmSharingInput {
+  sharedFirmAccess: string[];
 }
 
 export interface UpdateFirmCloudinaryInput {

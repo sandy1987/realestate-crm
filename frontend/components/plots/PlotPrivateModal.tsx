@@ -107,7 +107,11 @@ export function PlotPrivateModal({
       if (!isMounted) return;
 
       if (open && plot?.id) {
-        if (isPlatformAdmin || !canRead) {
+        if (plot.firmId && user?.firmId && plot.firmId !== user.firmId) {
+          setIsUnauthorized(false);
+          setPrivateData(null);
+          setIsLoading(false);
+        } else if (isPlatformAdmin || !canRead) {
           setIsUnauthorized(true);
           setPrivateData(null);
           setIsLoading(false);
@@ -133,6 +137,7 @@ export function PlotPrivateModal({
   if (!plot) return null;
 
   const categoryLabels = getCategoryPrivateLabels(plot.category);
+  const isPartnerPlot = Boolean(plot.firmId && user?.firmId && plot.firmId !== user.firmId);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -170,8 +175,23 @@ export function PlotPrivateModal({
           </div>
         )}
 
+        {/* Partner Firm Privacy Shield */}
+        {!isLoading && isPartnerPlot && (
+          <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-5 text-center">
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-indigo-800 mb-2">
+              <ShieldAlert className="h-5 w-5" />
+            </div>
+            <h4 className="text-xs font-bold text-indigo-950">Partner Firm Property</h4>
+            <p className="text-[11px] text-indigo-800 mt-1 max-w-sm mx-auto">
+              This {categoryLabels.itemType} is shared from partner firm{' '}
+              <strong className="text-indigo-950">{plot.firm?.name || 'Partner Firm'}</strong>.
+              Confidential owner and referrer details remain strictly restricted to the originating firm&apos;s administrators.
+            </p>
+          </div>
+        )}
+
         {/* Unauthorized State */}
-        {!isLoading && (isUnauthorized || isPlatformAdmin || !canRead) && (
+        {!isLoading && !isPartnerPlot && (isUnauthorized || isPlatformAdmin || !canRead) && (
           <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-5 text-center">
             <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-800 mb-2">
               <ShieldAlert className="h-5 w-5" />
@@ -203,7 +223,7 @@ export function PlotPrivateModal({
         )}
 
         {/* Empty State (Valid plot without private details yet) */}
-        {!isLoading && !isUnauthorized && !error && !privateData && (
+        {!isLoading && !isPartnerPlot && !isUnauthorized && !error && !privateData && (
           <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-6 text-center">
             <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500 mb-2">
               <FileText className="h-5 w-5" />
@@ -227,7 +247,7 @@ export function PlotPrivateModal({
         )}
 
         {/* Populated Data View */}
-        {!isLoading && !isUnauthorized && !error && privateData && (
+        {!isLoading && !isPartnerPlot && !isUnauthorized && !error && privateData && (
           <div className="space-y-3.5">
             {/* Section 1: Confidential Owner Details */}
             <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs">

@@ -77,6 +77,7 @@ export default function HousesPage() {
   const [houseTypeFilter, setHouseTypeFilter] = useState<string>('all');
   const [bhkFilter, setBhkFilter] = useState<string>('all');
   const [priceRangeFilter, setPriceRangeFilter] = useState<string>('all');
+  const [sourceScopeFilter, setSourceScopeFilter] = useState<'all' | 'own' | 'partner'>('all');
   const [page, setPage] = useState(1);
   const limit = 10;
 
@@ -137,7 +138,8 @@ export default function HousesPage() {
       targetStatus: string,
       targetHouseType: string,
       targetBhk: string,
-      targetPriceRange: string
+      targetPriceRange: string,
+      targetSourceScope: 'all' | 'own' | 'partner' = 'all'
     ) => {
       const currentRequestId = ++activeRequestIdRef.current;
       setIsLoading(true);
@@ -158,6 +160,7 @@ export default function HousesPage() {
           bhk: targetBhk === 'all' ? undefined : targetBhk,
           rateMin: selectedRange && 'min' in selectedRange ? (selectedRange as any).min : undefined,
           rateMax: selectedRange && 'max' in selectedRange ? (selectedRange as any).max : undefined,
+          sourceScope: targetSourceScope === 'all' ? undefined : targetSourceScope,
           sortBy: 'createdAt',
           sortOrder: 'desc',
         });
@@ -193,7 +196,8 @@ export default function HousesPage() {
           statusFilter,
           houseTypeFilter,
           bhkFilter,
-          priceRangeFilter
+          priceRangeFilter,
+          sourceScopeFilter
         );
       }
     }
@@ -212,6 +216,7 @@ export default function HousesPage() {
     houseTypeFilter,
     bhkFilter,
     priceRangeFilter,
+    sourceScopeFilter,
     executeFetch,
     canRead,
     isPlatformAdmin,
@@ -226,7 +231,8 @@ export default function HousesPage() {
       statusFilter,
       houseTypeFilter,
       bhkFilter,
-      priceRangeFilter
+      priceRangeFilter,
+      sourceScopeFilter
     );
   };
 
@@ -457,6 +463,22 @@ export default function HousesPage() {
           <option value="on_hold">On Hold</option>
         </select>
 
+        {/* Inventory Source Scope (Firm Admin Only) */}
+        {isFirmAdmin && (
+          <select
+            value={sourceScopeFilter}
+            onChange={(e) => {
+              setSourceScopeFilter(e.target.value as 'all' | 'own' | 'partner');
+              setPage(1);
+            }}
+            className="h-8 rounded-lg border border-indigo-200 bg-indigo-50/50 px-2.5 py-1 text-xs text-indigo-900 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          >
+            <option value="all">All Inventory</option>
+            <option value="own">My Firm Only</option>
+            <option value="partner">Partner Firms Only</option>
+          </select>
+        )}
+
         {/* Clear Filters Button */}
         {(search ||
           colonyFilter ||
@@ -464,7 +486,8 @@ export default function HousesPage() {
           statusFilter !== 'all' ||
           houseTypeFilter !== 'all' ||
           bhkFilter !== 'all' ||
-          priceRangeFilter !== 'all') && (
+          priceRangeFilter !== 'all' ||
+          sourceScopeFilter !== 'all') && (
           <Button
             size="sm"
             variant="ghost"
@@ -476,6 +499,7 @@ export default function HousesPage() {
               setHouseTypeFilter('all');
               setBhkFilter('all');
               setPriceRangeFilter('all');
+              setSourceScopeFilter('all');
               setPage(1);
             }}
             className="h-8 text-xs text-slate-500 hover:text-slate-800"
@@ -526,11 +550,20 @@ export default function HousesPage() {
               {properties.map((prop) => {
                 const colony = prop.colonyId ? colonies.find((c) => c.id === prop.colonyId) : null;
                 const hasVideo = Boolean(prop.videoUrl || prop.video?.url);
+                const isExternalPartner = Boolean(prop.firmId && user?.firmId && prop.firmId !== user.firmId);
 
                 return (
                   <TableRow key={prop.id}>
                     <TableCell>
                       <div className="font-semibold text-slate-900">{prop.plotRef || prop.plotId}</div>
+                      {isExternalPartner && (
+                        <div className="mt-0.5">
+                          <span className="inline-flex items-center gap-1 text-[9px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded">
+                            <Share2 className="h-2.5 w-2.5" />
+                            Partner: {prop.firm?.name || 'Partner Firm'}
+                          </span>
+                        </div>
+                      )}
                       <div className="flex items-center gap-1.5 mt-0.5">
                         <span className="text-[10px] text-slate-400 font-mono">ID: {prop.id}</span>
                         {hasVideo && (
@@ -614,15 +647,23 @@ export default function HousesPage() {
                             size="sm"
                             variant="ghost"
                             onClick={() => handleViewPrivate(prop)}
-                            className="h-8 w-8 p-0 hover:text-amber-600"
-                            title="Confidential House / Flat Owner details"
+                            className={`h-8 w-8 p-0 ${
+                              isExternalPartner
+                                ? 'text-indigo-500 hover:text-indigo-700 hover:bg-indigo-50'
+                                : 'hover:text-amber-600'
+                            }`}
+                            title={
+                              isExternalPartner
+                                ? 'External Partner Property (Owner details confidential)'
+                                : 'Confidential House / Flat Owner details'
+                            }
                           >
-                            <Lock className="h-3.5 w-3.5 text-amber-500" />
+                            <Lock className={`h-3.5 w-3.5 ${isExternalPartner ? 'text-indigo-500' : 'text-amber-500'}`} />
                           </Button>
                         )}
 
                         {/* Edit Button */}
-                        {canWrite && (
+                        {canWrite && !isExternalPartner && (
                           <Button
                             size="sm"
                             variant="ghost"
@@ -635,7 +676,7 @@ export default function HousesPage() {
                         )}
 
                         {/* Deactivate Button */}
-                        {canDelete && (
+                        {canDelete && !isExternalPartner && (
                           <Button
                             size="sm"
                             variant="ghost"

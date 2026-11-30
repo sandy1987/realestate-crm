@@ -76,6 +76,7 @@ export default function AgriculturalPage() {
   const [listingTypeFilter, setListingTypeFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [priceRangeFilter, setPriceRangeFilter] = useState<string>('all');
+  const [sourceScopeFilter, setSourceScopeFilter] = useState<'all' | 'own' | 'partner'>('all');
   const [page, setPage] = useState(1);
   const limit = 10;
 
@@ -134,7 +135,8 @@ export default function AgriculturalPage() {
       targetAdvisor: string,
       targetListingType: string,
       targetStatus: string,
-      targetPriceRange: string
+      targetPriceRange: string,
+      targetSourceScope: 'all' | 'own' | 'partner' = 'all'
     ) => {
       if (isPlatformAdmin || !canRead) {
         setIsLoading(false);
@@ -159,6 +161,7 @@ export default function AgriculturalPage() {
           status: targetStatus === 'all' ? undefined : (targetStatus as PlotStatus),
           rateMin: selectedRange && 'min' in selectedRange ? selectedRange.min : undefined,
           rateMax: selectedRange && 'max' in selectedRange ? selectedRange.max : undefined,
+          sourceScope: targetSourceScope === 'all' ? undefined : targetSourceScope,
           sortBy: 'createdAt',
           sortOrder: 'desc',
         });
@@ -185,18 +188,56 @@ export default function AgriculturalPage() {
     async function sync() {
       await Promise.resolve();
       if (isMounted) {
-        void executeFetch(page, search, colonyFilter, advisorFilter, listingTypeFilter, statusFilter, priceRangeFilter);
+        void executeFetch(
+          page,
+          search,
+          colonyFilter,
+          advisorFilter,
+          listingTypeFilter,
+          statusFilter,
+          priceRangeFilter,
+          sourceScopeFilter
+        );
       }
     }
     void sync();
     return () => {
       isMounted = false;
     };
-  }, [page, search, colonyFilter, advisorFilter, listingTypeFilter, statusFilter, priceRangeFilter, executeFetch]);
+  }, [
+    page,
+    search,
+    colonyFilter,
+    advisorFilter,
+    listingTypeFilter,
+    statusFilter,
+    priceRangeFilter,
+    sourceScopeFilter,
+    executeFetch,
+  ]);
 
   const handleRefresh = useCallback(() => {
-    void executeFetch(page, search, colonyFilter, advisorFilter, listingTypeFilter, statusFilter, priceRangeFilter);
-  }, [executeFetch, page, search, colonyFilter, advisorFilter, listingTypeFilter, statusFilter, priceRangeFilter]);
+    void executeFetch(
+      page,
+      search,
+      colonyFilter,
+      advisorFilter,
+      listingTypeFilter,
+      statusFilter,
+      priceRangeFilter,
+      sourceScopeFilter
+    );
+  }, [
+    executeFetch,
+    page,
+    search,
+    colonyFilter,
+    advisorFilter,
+    listingTypeFilter,
+    statusFilter,
+    priceRangeFilter,
+    sourceScopeFilter,
+  ]);
 
   if (isPlatformAdmin) {
     return (
@@ -366,6 +407,22 @@ export default function AgriculturalPage() {
               </option>
             ))}
           </select>
+
+          {/* Inventory Source Scope (Firm Admin Only) */}
+          {isFirmAdmin && (
+            <select
+              value={sourceScopeFilter}
+              onChange={(e) => {
+                setSourceScopeFilter(e.target.value as 'all' | 'own' | 'partner');
+                setPage(1);
+              }}
+              className="h-8 rounded-lg border border-indigo-200 bg-indigo-50/50 px-2.5 py-1 text-xs text-indigo-900 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              <option value="all">All Inventory</option>
+              <option value="own">My Firm Only</option>
+              <option value="partner">Partner Firms Only</option>
+            </select>
+          )}
         </div>
       </div>
 
@@ -411,11 +468,20 @@ export default function AgriculturalPage() {
               {lands.map((land) => {
                 const colony = land.colonyId ? colonies.find((c) => c.id === land.colonyId) : null;
                 const isLease = land.listingType === 'rent' || land.listingType === 'lease';
+                const isExternalPartner = Boolean(land.firmId && user?.firmId && land.firmId !== user.firmId);
 
                 return (
                   <TableRow key={land.id}>
                     <TableCell>
                       <div className="font-semibold text-slate-900">{land.plotRef || land.plotId}</div>
+                      {isExternalPartner && (
+                        <div className="mt-0.5">
+                          <span className="inline-flex items-center gap-1 text-[9px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded">
+                            <Share2 className="h-2.5 w-2.5" />
+                            Partner: {land.firm?.name || 'Partner Firm'}
+                          </span>
+                        </div>
+                      )}
                       <span className="text-[11px] text-slate-500 block truncate max-w-xs">
                         {colony?.name || 'Direct Village Land'}
                       </span>
@@ -494,7 +560,7 @@ export default function AgriculturalPage() {
                           <Eye className="h-3.5 w-3.5 text-slate-600" />
                         </Button>
 
-                        {canWrite && (
+                        {canWrite && !isExternalPartner && (
                           <Button
                             size="sm"
                             variant="ghost"
@@ -530,14 +596,22 @@ export default function AgriculturalPage() {
                               setSelectedForPrivate(land);
                               setPrivateModalOpen(true);
                             }}
-                            className="h-8 w-8 p-0 hover:text-amber-600"
-                            title="Confidential Land Owner details"
+                            className={`h-8 w-8 p-0 ${
+                              isExternalPartner
+                                ? 'text-indigo-500 hover:text-indigo-700 hover:bg-indigo-50'
+                                : 'hover:text-amber-600'
+                            }`}
+                            title={
+                              isExternalPartner
+                                ? 'External Partner Property (Owner details confidential)'
+                                : 'Confidential Land Owner details'
+                            }
                           >
-                            <Lock className="h-3.5 w-3.5 text-amber-500" />
+                            <Lock className={`h-3.5 w-3.5 ${isExternalPartner ? 'text-indigo-500' : 'text-amber-500'}`} />
                           </Button>
                         )}
 
-                        {canDelete && (
+                        {canDelete && !isExternalPartner && (
                           <Button
                             size="sm"
                             variant="ghost"

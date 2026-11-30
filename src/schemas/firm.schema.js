@@ -103,9 +103,14 @@ export const testFirmCloudinarySchema = z
   })
   .optional();
 
+export const updateFirmSharingSchema = z.object({
+  sharedFirmAccess: z.array(z.string().trim().min(1)),
+});
+
 export default {
   createFirmSchema,
   updateFirmSchema,
   updateFirmCloudinarySchema,
   testFirmCloudinarySchema,
+  updateFirmSharingSchema,
 };

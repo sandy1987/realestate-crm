@@ -14,6 +14,7 @@ import { CreateFirmModal } from './CreateFirmModal';
 import { FirmDetailsModal } from './FirmDetailsModal';
 import { FirmStatusModal } from './FirmStatusModal';
 import { FirmCloudinaryModal } from './FirmCloudinaryModal';
+import { FirmSharingModal } from './FirmSharingModal';
 import { formatDate } from '@/lib/utils/formatters';
 import {
   Building2,
@@ -27,6 +28,7 @@ import {
   ChevronRight,
   CheckCircle2,
   Cloud,
+  Share2,
 } from 'lucide-react';
 
 export function PlatformFirmsView() {
@@ -48,6 +50,9 @@ export function PlatformFirmsView() {
 
   const [cloudinaryModalOpen, setCloudinaryModalOpen] = useState(false);
   const [selectedFirmForCloudinary, setSelectedFirmForCloudinary] = useState<Firm | null>(null);
+
+  const [sharingModalOpen, setSharingModalOpen] = useState(false);
+  const [selectedFirmForSharing, setSelectedFirmForSharing] = useState<Firm | null>(null);
 
   // Success alert on new provisioning
   const [lastProvisioned, setLastProvisioned] = useState<ProvisionFirmResult | null>(null);
@@ -132,6 +137,11 @@ export function PlatformFirmsView() {
   const handleCloudinaryClick = (firm: Firm) => {
     setSelectedFirmForCloudinary(firm);
     setCloudinaryModalOpen(true);
+  };
+
+  const handleSharingClick = (firm: Firm) => {
+    setSelectedFirmForSharing(firm);
+    setSharingModalOpen(true);
   };
 
   const handleCloudinarySuccess = (updatedFirm: Firm) => {
@@ -266,6 +276,12 @@ export function PlatformFirmsView() {
                           Dedicated Cloud
                         </span>
                       )}
+                      {firm.sharedFirmAccess && firm.sharedFirmAccess.length > 0 && (
+                        <span className="inline-flex items-center gap-0.5 text-[9px] bg-indigo-50 text-indigo-700 border border-indigo-200 px-1 py-0.2 rounded font-medium">
+                          <Share2 className="h-2.5 w-2.5" />
+                          Shared ({firm.sharedFirmAccess.length})
+                        </span>
+                      )}
                     </div>
                   </TableCell>
                   <TableCell>
@@ -303,6 +319,27 @@ export function PlatformFirmsView() {
                         <Cloud
                           className={`h-3.5 w-3.5 ${
                             firm.cloudinary?.isConfigured ? 'text-blue-600' : 'text-slate-400'
+                          }`}
+                        />
+                      </Button>
+
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleSharingClick(firm)}
+                        aria-label={`Manage cross-firm sharing for ${firm.name}`}
+                        className="h-8 w-8 p-0 hover:text-indigo-600"
+                        title={
+                          firm.sharedFirmAccess && firm.sharedFirmAccess.length > 0
+                            ? `Sharing with ${firm.sharedFirmAccess.length} partner firm(s)`
+                            : 'Configure Cross-Firm Sharing'
+                        }
+                      >
+                        <Share2
+                          className={`h-3.5 w-3.5 ${
+                            firm.sharedFirmAccess && firm.sharedFirmAccess.length > 0
+                              ? 'text-indigo-600'
+                              : 'text-slate-400'
                           }`}
                         />
                       </Button>
@@ -415,6 +452,18 @@ export function PlatformFirmsView() {
           onOpenChange={setCloudinaryModalOpen}
           firm={selectedFirmForCloudinary}
           onSuccess={handleCloudinarySuccess}
+        />
+      )}
+
+      {/* Cross-Firm Inventory Sharing Modal */}
+      {sharingModalOpen && (
+        <FirmSharingModal
+          key={selectedFirmForSharing?.id}
+          open={sharingModalOpen}
+          onOpenChange={setSharingModalOpen}
+          firm={selectedFirmForSharing}
+          allFirms={firms}
+          onSuccess={handleRefresh}
         />
       )}
     </div>

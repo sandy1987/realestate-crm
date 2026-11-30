@@ -52,6 +52,11 @@ export const testFirmCloudinary = asyncHandler(async (req, res) => {
   return sendSuccess(res, result, 200);
 });
 
+export const updateFirmSharing = asyncHandler(async (req, res) => {
+  const result = await firmService.updateFirmSharing(req.params.firmId, req.body, req.user?.id);
+  return sendSuccess(res, result, 200);
+});
+
 export default {
   createFirm,
   listFirms,
@@ -61,4 +66,5 @@ export default {
   updateFirmCloudinary,
   resetFirmCloudinary,
   testFirmCloudinary,
+  updateFirmSharing,
 };
