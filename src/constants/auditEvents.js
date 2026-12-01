@@ -7,10 +7,11 @@
 
 export const AUDIT_EVENTS = Object.freeze({
   // Platform events
-  FIRM_PROVISIONED: 'platform.firm.provisioned',
-  FIRM_UPDATED:     'platform.firm.updated',
-  FIRM_SUSPENDED:   'platform.firm.suspended',
-  FIRM_ACTIVATED:   'platform.firm.activated',
+  FIRM_PROVISIONED:     'platform.firm.provisioned',
+  FIRM_UPDATED:         'platform.firm.updated',
+  FIRM_SUSPENDED:       'platform.firm.suspended',
+  FIRM_ACTIVATED:       'platform.firm.activated',
+  FIRM_SHARING_UPDATED: 'platform.firm.sharing.updated',
 
   // Authentication events
   AUTH_LOGIN_SUCCESS:    'auth.login.success',

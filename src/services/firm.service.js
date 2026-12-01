@@ -410,7 +410,7 @@ export async function updateFirmSharing(firmId, { sharedFirmAccess = [] }, actor
 
   if (actorUserId) {
     await recordAuditEvent({
-      eventType: 'FIRM_SHARING_UPDATED',
+      eventType: AUDIT_EVENTS.FIRM_SHARING_UPDATED,
       actorUserId,
       firmId,
       resourceType: 'firm',
