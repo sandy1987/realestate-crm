@@ -47,6 +47,12 @@ export interface UpdateFirmSharingInput {
   sharedFirmAccess: string[];
 }
 
+export interface UpdateFirmInput {
+  name?: string;
+  contactEmail?: string | null;
+  contactPhone?: string | null;
+}
+
 export interface UpdateFirmCloudinaryInput {
   cloudName: string;
   apiKey: string;

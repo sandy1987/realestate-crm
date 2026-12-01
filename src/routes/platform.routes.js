@@ -15,6 +15,7 @@ import { requirePlatformAdmin } from '../middleware/platform.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 import {
   createFirmSchema,
+  updateFirmSchema,
   updateFirmCloudinarySchema,
   testFirmCloudinarySchema,
   updateFirmSharingSchema,
@@ -33,6 +34,7 @@ router.use(requirePlatformAdmin);
 router.post('/firms', validate(createFirmSchema), platformController.createFirm);
 router.get('/firms', platformController.listFirms);
 router.get('/firms/:firmId', platformController.getFirm);
+router.patch('/firms/:firmId', validate(updateFirmSchema), platformController.updateFirm);
 router.post('/firms/:firmId/suspend', platformController.suspendFirm);
 router.post('/firms/:firmId/activate', platformController.activateFirm);
 

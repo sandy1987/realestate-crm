@@ -424,6 +424,67 @@ export async function updateFirmSharing(firmId, { sharedFirmAccess = [] }, actor
   return firm.toSafeObject();
 }
 
+/**
+ * Updates core organization metadata & contact info for a firm (SUPER_ADMIN only).
+ *
+ * @param {string} firmId
+ * @param {object} data
+ * @param {string|null} [actorUserId]
+ * @returns {Promise<object>}
+ */
+export async function updateFirm(firmId, data = {}, actorUserId = null) {
+  if (!isValidObjectId(firmId)) {
+    const error = new Error('Invalid firm identifier format');
+    error.statusCode = 400;
+    error.code = 'INVALID_IDENTIFIER';
+    throw error;
+  }
+
+  const firm = await Firm.findById(firmId);
+  if (!firm) {
+    const error = new Error('Firm not found');
+    error.statusCode = 404;
+    error.code = 'FIRM_NOT_FOUND';
+    throw error;
+  }
+
+  if (data.name !== undefined) firm.name = data.name.trim();
+  if (data.contactEmail !== undefined) {
+    firm.contactEmail = data.contactEmail ? data.contactEmail.trim().toLowerCase() : null;
+  }
+  if (data.contactPhone !== undefined) {
+    firm.contactPhone = data.contactPhone ? data.contactPhone.trim() : null;
+  }
+  if (data.settings !== undefined) {
+    firm.settings = {
+      ...firm.settings,
+      ...data.settings,
+    };
+  }
+
+  await firm.save();
+
+  if (actorUserId) {
+    await recordAuditEvent({
+      eventType: AUDIT_EVENTS.FIRM_UPDATED,
+      actorUserId,
+      actorRole: ROLES.SUPER_ADMIN,
+      firmId,
+      resourceType: 'firm',
+      resourceId: firm._id.toString(),
+      action: 'update',
+      metadata: {
+        firmName: firm.name,
+        hasContactEmail: Boolean(firm.contactEmail),
+        hasContactPhone: Boolean(firm.contactPhone),
+      },
+    });
+  }
+
+  await firm.populate('sharedFirmAccess', 'name slug isActive');
+  return firm.toSafeObject();
+}
+
 export default {
   provisionFirm,
   listFirms,
@@ -434,4 +495,5 @@ export default {
   resetFirmCloudinary,
   testFirmCloudinary,
   updateFirmSharing,
+  updateFirm,
 };

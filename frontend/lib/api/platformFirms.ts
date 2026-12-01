@@ -2,6 +2,7 @@ import { apiClient, ApiResponseResult } from './client';
 import {
   Firm,
   CreateFirmInput,
+  UpdateFirmInput,
   ProvisionFirmResult,
   FirmQueryParams,
   UpdateFirmCloudinaryInput,
@@ -89,6 +90,14 @@ export const platformFirmsApi = {
    */
   async updateFirmSharing(firmId: string, sharedFirmAccess: string[]): Promise<Firm> {
     const res = await apiClient.put<Firm>(`/platform/firms/${firmId}/sharing`, { sharedFirmAccess });
+    return res.data;
+  },
+
+  /**
+   * Updates firm name and contact information.
+   */
+  async updateFirm(firmId: string, data: UpdateFirmInput): Promise<Firm> {
+    const res = await apiClient.patch<Firm>(`/platform/firms/${firmId}`, data);
     return res.data;
   },
 };

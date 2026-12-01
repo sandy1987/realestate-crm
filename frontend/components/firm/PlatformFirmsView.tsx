@@ -15,6 +15,7 @@ import { FirmDetailsModal } from './FirmDetailsModal';
 import { FirmStatusModal } from './FirmStatusModal';
 import { FirmCloudinaryModal } from './FirmCloudinaryModal';
 import { FirmSharingModal } from './FirmSharingModal';
+import { EditFirmModal } from './EditFirmModal';
 import { formatDate } from '@/lib/utils/formatters';
 import {
   Building2,
@@ -22,6 +23,7 @@ import {
   Search,
   RotateCw,
   Eye,
+  Edit2,
   ShieldBan,
   ShieldCheck,
   ChevronLeft,
@@ -53,6 +55,9 @@ export function PlatformFirmsView() {
 
   const [sharingModalOpen, setSharingModalOpen] = useState(false);
   const [selectedFirmForSharing, setSelectedFirmForSharing] = useState<Firm | null>(null);
+
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [selectedFirmForEdit, setSelectedFirmForEdit] = useState<Firm | null>(null);
 
   // Success alert on new provisioning
   const [lastProvisioned, setLastProvisioned] = useState<ProvisionFirmResult | null>(null);
@@ -142,6 +147,11 @@ export function PlatformFirmsView() {
   const handleSharingClick = (firm: Firm) => {
     setSelectedFirmForSharing(firm);
     setSharingModalOpen(true);
+  };
+
+  const handleEditClick = (firm: Firm) => {
+    setSelectedFirmForEdit(firm);
+    setEditModalOpen(true);
   };
 
   const handleCloudinarySuccess = (updatedFirm: Firm) => {
@@ -347,6 +357,17 @@ export function PlatformFirmsView() {
                       <Button
                         size="sm"
                         variant="ghost"
+                        onClick={() => handleEditClick(firm)}
+                        aria-label={`Edit ${firm.name}`}
+                        className="h-8 w-8 p-0 hover:text-slate-900"
+                        title="Edit firm contact & details"
+                      >
+                        <Edit2 className="h-3.5 w-3.5 text-slate-600" />
+                      </Button>
+
+                      <Button
+                        size="sm"
+                        variant="ghost"
                         onClick={() => handleViewDetails(firm)}
                         aria-label={`View details of ${firm.name}`}
                         className="h-8 w-8 p-0"
@@ -463,6 +484,17 @@ export function PlatformFirmsView() {
           onOpenChange={setSharingModalOpen}
           firm={selectedFirmForSharing}
           allFirms={firms}
+          onSuccess={handleRefresh}
+        />
+      )}
+
+      {/* Edit Firm Contact & Details Modal */}
+      {editModalOpen && (
+        <EditFirmModal
+          key={selectedFirmForEdit?.id}
+          open={editModalOpen}
+          onOpenChange={setEditModalOpen}
+          firm={selectedFirmForEdit}
           onSuccess={handleRefresh}
         />
       )}

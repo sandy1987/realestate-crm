@@ -92,7 +92,9 @@ export function CreateFirmModal({ open, onOpenChange, onSuccess }: CreateFirmMod
       errs.contactEmail = 'Invalid contact email format';
     }
 
-    if (formData.contactPhone.trim() && formData.contactPhone.trim().length > 30) {
+    if (!formData.contactPhone.trim()) {
+      errs.contactPhone = 'Contact phone is required';
+    } else if (formData.contactPhone.trim().length > 30) {
       errs.contactPhone = 'Contact phone cannot exceed 30 characters';
     }
 
@@ -224,12 +226,13 @@ export function CreateFirmModal({ open, onOpenChange, onSuccess }: CreateFirmMod
           <Input
             id="firm-contact-phone"
             type="tel"
-            label="Contact Phone"
+            label="Contact Phone *"
             placeholder="+91 98765 43210"
             value={formData.contactPhone}
             onChange={(e) => setFormData((prev) => ({ ...prev, contactPhone: e.target.value }))}
             error={errors.contactPhone}
             maxLength={30}
+            required
           />
         </div>
 

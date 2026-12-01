@@ -28,6 +28,7 @@ import {
   ChevronLeft,
   ChevronRight,
   TrendingUp,
+  CheckCircle,
   Calendar,
   Sparkles,
 } from 'lucide-react';
