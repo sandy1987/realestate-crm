@@ -79,6 +79,13 @@ const userSchema = new mongoose.Schema(
       default: null,
     },
 
+    phone: {
+      type: String,
+      trim: true,
+      maxlength: [30, 'Phone number cannot exceed 30 characters'],
+      default: null,
+    },
+
     isActive: {
       type: Boolean,
       default: true,
@@ -154,6 +161,7 @@ userSchema.methods.toSafeObject = function () {
     permissions: this.permissions || [],
     firstName: this.firstName || null,
     lastName: this.lastName || null,
+    phone: this.phone || null,
     isActive: this.isActive,
     isSuspended: this.isSuspended,
     lastLoginAt: this.lastLoginAt || null,

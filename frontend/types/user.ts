@@ -112,6 +112,15 @@ export const ADVISOR_PERMISSION_GROUPS: PermissionGroup[] = [
     ],
   },
   {
+    id: 'private',
+    title: 'Confidential Owner & Source Details',
+    description: 'Access and manage private seller/owner and referrer source records.',
+    permissions: [
+      { key: 'private:read', label: 'private:read (View Owner & Source Details)' },
+      { key: 'private:write', label: 'private:write (Add & Edit Source Details)' },
+    ],
+  },
+  {
     id: 'audit',
     title: 'Audit Trail',
     description: 'Access firm operational change and security logs.',
@@ -130,6 +139,7 @@ export interface UserSummary {
   permissions: UserPermission[];
   firstName?: string | null;
   lastName?: string | null;
+  phone?: string | null;
   name?: string;
   isActive: boolean;
   isSuspended: boolean;
@@ -147,6 +157,7 @@ export interface CreateStaffInput {
   password: string;
   firstName?: string | null;
   lastName?: string | null;
+  phone?: string | null;
   role?: 'FIRM_STAFF';
   permissions?: UserPermission[];
 }
@@ -154,6 +165,7 @@ export interface CreateStaffInput {
 export interface UpdateStaffInput {
   firstName?: string | null;
   lastName?: string | null;
+  phone?: string | null;
   permissions?: UserPermission[];
 }
 

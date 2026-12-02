@@ -19,6 +19,7 @@ export interface EditStaffModalProps {
 interface FormState {
   firstName: string;
   lastName: string;
+  phone: string;
   permissions: UserPermission[];
 }
 
@@ -27,12 +28,14 @@ function getInitialState(user: UserSummary | null): FormState {
     return {
       firstName: user.firstName || '',
       lastName: user.lastName || '',
+      phone: user.phone || '',
       permissions: user.permissions || [],
     };
   }
   return {
     firstName: '',
     lastName: '',
+    phone: '',
     permissions: [],
   };
 }
@@ -70,6 +73,10 @@ export function EditStaffModal({ open, onOpenChange, user, onSuccess }: EditStaf
       errs.lastName = 'Last name cannot exceed 60 characters';
     }
 
+    if (formData.phone && formData.phone.trim().length > 30) {
+      errs.phone = 'Phone number cannot exceed 30 characters';
+    }
+
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -85,6 +92,7 @@ export function EditStaffModal({ open, onOpenChange, user, onSuccess }: EditStaf
       const payload: UpdateStaffInput = {
         firstName: formData.firstName.trim() || null,
         lastName: formData.lastName.trim() || null,
+        phone: formData.phone.trim() || null,
         // Only update permissions if not a firm admin (admin has all implicit permissions)
         permissions: isFirmAdmin ? undefined : formData.permissions,
       };
@@ -144,6 +152,17 @@ export function EditStaffModal({ open, onOpenChange, user, onSuccess }: EditStaf
             maxLength={60}
           />
         </div>
+
+        <Input
+          id="edit-staff-phone"
+          type="tel"
+          label="Phone Number"
+          placeholder="+91 98765 43210"
+          value={formData.phone}
+          onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
+          error={errors.phone}
+          maxLength={30}
+        />
 
         {/* Permissions Section */}
         {isFirmAdmin ? (

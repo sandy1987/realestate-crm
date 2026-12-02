@@ -16,6 +16,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Loading';
+import { ExpandableText } from '@/components/ui/ExpandableText';
 import { RentalFormModal } from '@/components/rentals/RentalFormModal';
 import { RentalDetailsModal } from '@/components/rentals/RentalDetailsModal';
 import { DeactivatePlotModal } from '@/components/plots/DeactivatePlotModal';
@@ -489,9 +490,14 @@ export default function RentalsPage() {
                           </span>
                         </div>
                       )}
-                      <span className="text-[11px] text-slate-500 block truncate max-w-xs">
+                      <span className="text-[11px] text-slate-500 block break-words max-w-[170px]">
                         {colony?.name || 'Independent Location'}
                       </span>
+                      {p.description && (
+                        <div className="max-w-[180px] text-[11px] text-slate-500 mt-0.5">
+                          <ExpandableText text={p.description} maxLength={45} />
+                        </div>
+                      )}
                     </TableCell>
 
                     <TableCell>
@@ -532,7 +538,16 @@ export default function RentalsPage() {
                         {p.creator ? (
                           <div>
                             <span className="text-xs font-semibold text-slate-800 block">{p.creator.name}</span>
-                            <span className="text-[10px] text-slate-500 font-mono block">{p.creator.email}</span>
+                            {p.creator.phone ? (
+                              <a
+                                href={`tel:${p.creator.phone}`}
+                                className="text-[11px] text-slate-600 font-mono block hover:text-blue-600 hover:underline"
+                              >
+                                {p.creator.phone}
+                              </a>
+                            ) : (
+                              <span className="text-[10px] text-slate-500 font-mono block">{p.creator.email}</span>
+                            )}
                           </div>
                         ) : (
                           <span className="text-xs text-slate-400">Admin</span>

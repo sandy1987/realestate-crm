@@ -24,6 +24,7 @@ export const createFirmUserSchema = z
 
     firstName: z.string().trim().max(60).optional().nullable(),
     lastName: z.string().trim().max(60).optional().nullable(),
+    phone: z.string().trim().max(30).optional().nullable(),
 
     role: z
       .literal(ROLES.FIRM_STAFF, {
@@ -47,6 +48,7 @@ export const updateFirmUserSchema = z
   .object({
     firstName: z.string().trim().max(60).optional().nullable(),
     lastName: z.string().trim().max(60).optional().nullable(),
+    phone: z.string().trim().max(30).optional().nullable(),
     permissions: z
       .array(
         z.enum(ALL_PERMISSIONS, {

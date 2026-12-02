@@ -163,7 +163,7 @@ export async function createPlot({ firmId, data, userId, firmSettings }) {
     metadata: { plotRef: plot.plotRef, colonyId: plot.colonyId ? plot.colonyId.toString() : null },
   });
 
-  await plot.populate('createdBy', 'firstName lastName email role');
+  await plot.populate('createdBy', 'firstName lastName email phone role');
   return plot.toSafeObject();
 }
 
@@ -391,7 +391,7 @@ export async function listPlots({ firmId, query = {}, user = null }) {
   const [total, items] = await Promise.all([
     Plot.countDocuments(filter),
     Plot.find(filter)
-      .populate('createdBy', 'firstName lastName email role')
+      .populate('createdBy', 'firstName lastName email phone role')
       .populate('firmId', 'name slug')
       .sort({ [sortBy]: sortOrder === 'asc' ? 1 : -1 })
       .skip(skip)
@@ -430,7 +430,7 @@ export async function getPlotById({ plotId, firmId, user = null }) {
   }
 
   const plot = await Plot.findOne(query)
-    .populate('createdBy', 'firstName lastName email role')
+    .populate('createdBy', 'firstName lastName email phone role')
     .populate('firmId', 'name slug');
 
   if (!plot) {
@@ -611,7 +611,7 @@ export async function updatePlot({ plotId, firmId, data, userId, firmSettings, u
     metadata: { plotRef: plot.plotRef },
   });
 
-  await plot.populate('createdBy', 'firstName lastName email role');
+  await plot.populate('createdBy', 'firstName lastName email phone role');
   return plot.toSafeObject();
 }
 
@@ -653,7 +653,7 @@ export async function deactivatePlot({ plotId, firmId, userId, user = null }) {
     metadata: { plotRef: plot.plotRef },
   });
 
-  await plot.populate('createdBy', 'firstName lastName email role');
+  await plot.populate('createdBy', 'firstName lastName email phone role');
   return plot.toSafeObject();
 }
 

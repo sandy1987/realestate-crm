@@ -48,6 +48,7 @@ export async function createStaffUser({ firmId, data, creatorId }) {
     permissions: data.permissions || [],
     firstName: data.firstName ?? null,
     lastName: data.lastName ?? null,
+    phone: data.phone ? data.phone.trim() : null,
     isActive: true,
     isSuspended: false,
     createdBy: creatorId,
@@ -164,6 +165,7 @@ export async function updateFirmUser({ userId, firmId, data, actorUserId = null,
 
   if (data.firstName !== undefined) user.firstName = data.firstName;
   if (data.lastName !== undefined) user.lastName = data.lastName;
+  if (data.phone !== undefined) user.phone = data.phone ? data.phone.trim() : null;
   if (data.permissions !== undefined) user.permissions = data.permissions;
 
   await user.save();

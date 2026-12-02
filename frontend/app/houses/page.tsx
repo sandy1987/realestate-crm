@@ -16,6 +16,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Loading';
+import { ExpandableText } from '@/components/ui/ExpandableText';
 import { HouseFormModal, HOUSE_TYPES, BHK_OPTIONS } from '@/components/houses/HouseFormModal';
 import { HouseDetailsModal } from '@/components/houses/HouseDetailsModal';
 import { DeactivatePlotModal } from '@/components/plots/DeactivatePlotModal';
@@ -582,6 +583,11 @@ export default function HousesPage() {
                           <span className="text-[9px] text-slate-400">({prop.images.length} photos)</span>
                         )}
                       </div>
+                      {prop.description && (
+                        <div className="max-w-[180px] text-[11px] text-slate-500 mt-0.5">
+                          <ExpandableText text={prop.description} maxLength={45} />
+                        </div>
+                      )}
                     </TableCell>
 
                     <TableCell>
@@ -614,9 +620,27 @@ export default function HousesPage() {
                     </TableCell>
 
                     <TableCell>
-                      <span className="text-xs text-slate-600 font-medium">
-                        {prop.creator?.name || 'Staff'}
-                      </span>
+                      {prop.creator ? (
+                        <div>
+                          <span className="text-xs text-slate-800 font-semibold block">
+                            {prop.creator.name}
+                          </span>
+                          {prop.creator.phone ? (
+                            <a
+                              href={`tel:${prop.creator.phone}`}
+                              className="text-[11px] text-slate-600 font-mono block hover:text-blue-600 hover:underline"
+                            >
+                              {prop.creator.phone}
+                            </a>
+                          ) : (
+                            <span className="text-[10px] text-slate-500 font-mono block">
+                              {prop.creator.email}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-slate-400">Staff</span>
+                      )}
                     </TableCell>
 
                     <TableCell>

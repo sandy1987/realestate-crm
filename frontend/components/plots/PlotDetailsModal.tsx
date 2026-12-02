@@ -3,6 +3,7 @@
 import React from 'react';
 import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/Dialog';
 import { Button } from '@/components/ui/Button';
+import { ExpandableText } from '@/components/ui/ExpandableText';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { Plot } from '@/types/plot';
 import { Colony } from '@/types/colony';
@@ -165,8 +166,8 @@ export function PlotDetailsModal({
             <span className="text-[10px] font-semibold uppercase text-slate-400 block">
               Public Description
             </span>
-            <div className="rounded-lg bg-white border border-slate-200 p-3 text-slate-700 leading-relaxed whitespace-pre-wrap">
-              {plot.description}
+            <div className="rounded-lg bg-white border border-slate-200 p-3 text-slate-700 leading-relaxed break-words">
+              <ExpandableText text={plot.description} maxLength={220} />
             </div>
           </div>
         )}

@@ -20,6 +20,7 @@ interface FormState {
   password: string;
   firstName: string;
   lastName: string;
+  phone: string;
   permissions: UserPermission[];
 }
 
@@ -28,6 +29,7 @@ const initialFormState: FormState = {
   password: '',
   firstName: '',
   lastName: '',
+  phone: '',
   permissions: ['plots:read', 'colonies:read'],
 };
 
@@ -77,6 +79,12 @@ export function CreateStaffModal({ open, onOpenChange, onSuccess }: CreateStaffM
       errs.lastName = 'Last name cannot exceed 60 characters';
     }
 
+    if (!formData.phone.trim()) {
+      errs.phone = 'Phone number is required';
+    } else if (formData.phone.trim().length > 30) {
+      errs.phone = 'Phone number cannot exceed 30 characters';
+    }
+
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -94,6 +102,7 @@ export function CreateStaffModal({ open, onOpenChange, onSuccess }: CreateStaffM
         password: formData.password,
         firstName: formData.firstName.trim() || null,
         lastName: formData.lastName.trim() || null,
+        phone: formData.phone.trim() || null,
         role: 'FIRM_STAFF',
         permissions: formData.permissions,
       };
@@ -163,6 +172,18 @@ export function CreateStaffModal({ open, onOpenChange, onSuccess }: CreateStaffM
             maxLength={60}
           />
         </div>
+
+        <Input
+          id="staff-phone"
+          type="tel"
+          label="Phone Number *"
+          placeholder="+91 98765 43210"
+          value={formData.phone}
+          onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
+          error={errors.phone}
+          maxLength={30}
+          required
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input

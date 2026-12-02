@@ -16,6 +16,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Loading';
+import { ExpandableText } from '@/components/ui/ExpandableText';
 import { PlotFormModal } from '@/components/plots/PlotFormModal';
 import { PlotDetailsModal } from '@/components/plots/PlotDetailsModal';
 import { DeactivatePlotModal } from '@/components/plots/DeactivatePlotModal';
@@ -572,7 +573,9 @@ export default function PlotsPage() {
                         </div>
                       )}
                       {plot.description && (
-                        <p className="text-[11px] text-slate-500 truncate max-w-xs">{plot.description}</p>
+                        <div className="max-w-[180px] text-[11px] text-slate-500 mt-0.5">
+                          <ExpandableText text={plot.description} maxLength={45} />
+                        </div>
                       )}
                     </TableCell>
                     <TableCell>
@@ -610,9 +613,18 @@ export default function PlotsPage() {
                             <span className="text-xs font-semibold text-slate-800 block">
                               {plot.creator.name}
                             </span>
-                            <span className="text-[10px] text-slate-500 font-mono block">
-                              {plot.creator.email}
-                            </span>
+                            {plot.creator.phone ? (
+                              <a
+                                href={`tel:${plot.creator.phone}`}
+                                className="text-[11px] text-slate-600 font-mono block hover:text-blue-600 hover:underline"
+                              >
+                                {plot.creator.phone}
+                              </a>
+                            ) : (
+                              <span className="text-[10px] text-slate-500 font-mono block">
+                                {plot.creator.email}
+                              </span>
+                            )}
                           </div>
                         ) : (
                           <span className="text-xs text-slate-400">Admin</span>

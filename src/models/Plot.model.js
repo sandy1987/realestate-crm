@@ -399,6 +399,7 @@ plotSchema.methods.toSafeObject = function () {
       id: this.createdBy._id ? this.createdBy._id.toString() : String(this.createdBy.id || ''),
       name,
       email: this.createdBy.email,
+      phone: this.createdBy.phone || null,
       role: this.createdBy.role || 'FIRM_STAFF',
     };
   }
