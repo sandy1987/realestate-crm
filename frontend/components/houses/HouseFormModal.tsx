@@ -47,6 +47,7 @@ export const HOUSE_TYPES = [
   'Penthouse',
   'Studio / 1 RK',
   'Row House / Bungalow',
+  'Office / Shops',
 ];
 
 export const BHK_OPTIONS = [
