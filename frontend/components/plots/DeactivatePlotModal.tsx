@@ -56,7 +56,7 @@ export function DeactivatePlotModal({
         </div>
         <DialogDescription>
           Are you sure you want to deactivate plot{' '}
-          <strong className="text-slate-900">{plot.plotRef || plot.plotId}</strong>?
+          <strong className="text-slate-900">{plot.plotRef || plot.plotId || '—'}</strong>?
         </DialogDescription>
       </DialogHeader>
 

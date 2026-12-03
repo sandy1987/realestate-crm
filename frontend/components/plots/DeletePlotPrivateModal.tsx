@@ -80,7 +80,7 @@ export function DeletePlotPrivateModal({
               Delete Confidential Records?
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-500 mt-0.5">
-              {categoryLabels.refLabel}: <strong className="text-slate-800">{plot.plotRef || plot.plotId}</strong>
+              {categoryLabels.refLabel}: <strong className="text-slate-800">{plot.plotRef || plot.plotId || '—'}</strong>
             </DialogDescription>
           </div>
         </div>

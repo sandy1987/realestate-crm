@@ -152,7 +152,7 @@ export function PlotPrivateModal({
                 {categoryLabels.title}
               </DialogTitle>
               <span className="text-[11px] font-medium text-slate-500">
-                {categoryLabels.refLabel}: <strong className="text-slate-800">{plot.plotRef || plot.plotId}</strong>
+                {categoryLabels.refLabel}: <strong className="text-slate-800">{plot.plotRef || plot.plotId || '—'}</strong>
               </span>
             </div>
           </div>

@@ -20,26 +20,42 @@ function escapeRegex(str) {
   return typeof str === 'string' ? str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '';
 }
 
+let plotRefIndexMigrated = false;
+async function ensurePlotRefPartialIndex() {
+  if (plotRefIndexMigrated) return;
+  plotRefIndexMigrated = true;
+  try {
+    const indexes = await Plot.collection.indexes();
+    const legacy = indexes.find(
+      (idx) => idx.name === 'firmId_1_plotRef_1' && !idx.partialFilterExpression
+    );
+    if (legacy) {
+      await Plot.collection.dropIndex('firmId_1_plotRef_1');
+      await Plot.syncIndexes();
+    }
+  } catch {
+    // Safe fallback if collection does not exist yet
+  }
+}
+
 /**
  * Creates a new plot within the authenticated firm.
  */
 export async function createPlot({ firmId, data, userId, firmSettings }) {
-  const plotRef = (data.plotRef || data.plotId || '').trim();
+  await ensurePlotRefPartialIndex();
 
-  if (!plotRef) {
-    const error = new Error('Plot reference or identifier is required');
-    error.statusCode = 400;
-    error.code = 'VALIDATION_ERROR';
-    throw error;
-  }
+  const rawRef = (data.plotRef || data.plotId || '').trim();
+  const plotRef = rawRef || null;
 
-  // Enforce firm-scoped uniqueness of plotRef
-  const existing = await Plot.findOne({ firmId, plotRef });
-  if (existing) {
-    const error = new Error(`Plot with reference '${plotRef}' already exists in your firm`);
-    error.statusCode = 409;
-    error.code = 'PLOT_REF_CONFLICT';
-    throw error;
+  // Enforce firm-scoped uniqueness only when a plotRef is provided
+  if (plotRef) {
+    const existing = await Plot.findOne({ firmId, plotRef });
+    if (existing) {
+      const error = new Error(`Plot with reference '${plotRef}' already exists in your firm`);
+      error.statusCode = 409;
+      error.code = 'PLOT_REF_CONFLICT';
+      throw error;
+    }
   }
 
   // If colonyId is specified, verify it belongs to this exact firm and is active
@@ -467,22 +483,27 @@ export async function updatePlot({ plotId, firmId, data, userId, firmSettings, u
     throw error;
   }
 
-  // If updating plotRef or plotId, ensure uniqueness within this firm
-  const targetRef = (data.plotRef || data.plotId || '').trim();
-  if (targetRef && targetRef !== plot.plotRef) {
-    const existing = await Plot.findOne({
-      firmId,
-      plotRef: targetRef,
-      _id: { $ne: plotId },
-    });
+  // If updating plotRef or plotId, ensure uniqueness within this firm when non-empty
+  if (data.plotRef !== undefined || data.plotId !== undefined) {
+    await ensurePlotRefPartialIndex();
+    const targetRef = (data.plotRef || data.plotId || '').trim();
+    if (!targetRef) {
+      plot.plotRef = null;
+    } else if (targetRef !== plot.plotRef) {
+      const existing = await Plot.findOne({
+        firmId,
+        plotRef: targetRef,
+        _id: { $ne: plotId },
+      });
 
-    if (existing) {
-      const error = new Error(`Plot with reference '${targetRef}' already exists in your firm`);
-      error.statusCode = 409;
-      error.code = 'PLOT_REF_CONFLICT';
-      throw error;
+      if (existing) {
+        const error = new Error(`Plot with reference '${targetRef}' already exists in your firm`);
+        error.statusCode = 409;
+        error.code = 'PLOT_REF_CONFLICT';
+        throw error;
+      }
+      plot.plotRef = targetRef;
     }
-    plot.plotRef = targetRef;
   }
 
   // If colonyId is being updated, verify it belongs to this firm

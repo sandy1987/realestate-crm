@@ -227,7 +227,7 @@ export function PlotPrivateFormModal({
               {isEditing ? categoryLabels.editTitle : categoryLabels.recordTitle}
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-500">
-              {categoryLabels.refLabel}: <strong className="text-slate-800">{plot.plotRef || plot.plotId}</strong>
+              {categoryLabels.refLabel}: <strong className="text-slate-800">{plot.plotRef || plot.plotId || '—'}</strong>
             </DialogDescription>
           </div>
         </div>

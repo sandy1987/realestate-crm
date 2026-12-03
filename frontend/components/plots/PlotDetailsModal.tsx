@@ -43,7 +43,7 @@ export function PlotDetailsModal({
       <DialogHeader>
         <div className="flex items-center justify-between pr-6">
           <DialogTitle className="text-xl font-bold text-slate-900">
-            {plot.plotRef || plot.plotId}
+            {plot.plotRef || plot.plotId || '—'}
           </DialogTitle>
           <StatusBadge status={plot.status} />
         </div>

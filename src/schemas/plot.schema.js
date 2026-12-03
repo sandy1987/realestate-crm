@@ -28,8 +28,8 @@ const plotImageItemSchema = z.union([
 
 export const createPlotSchema = z
   .object({
-    plotId: z.string().trim().min(1, 'Plot identifier cannot be empty').max(60).optional(),
-    plotRef: z.string().trim().min(1, 'Plot reference cannot be empty').max(60).optional(),
+    plotId: z.string().trim().max(60).optional().nullable(),
+    plotRef: z.string().trim().max(60).optional().nullable(),
     colonyId: objectIdSchema.optional().nullable(),
     plotDate: dateSchema.optional().nullable(),
     size: z.number({ required_error: 'Plot size is required' }).positive('Plot size must be greater than 0'),
@@ -89,8 +89,8 @@ export const createPlotSchema = z
   });
 
 export const updatePlotSchema = z.object({
-  plotId: z.string().trim().min(1).max(60).optional(),
-  plotRef: z.string().trim().min(1).max(60).optional(),
+  plotId: z.string().trim().max(60).optional().nullable(),
+  plotRef: z.string().trim().max(60).optional().nullable(),
   colonyId: objectIdSchema.optional().nullable(),
   plotDate: dateSchema.optional().nullable(),
   size: z.number().positive('Plot size must be greater than 0').optional(),

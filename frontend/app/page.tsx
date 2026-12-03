@@ -29,6 +29,7 @@ import {
   Building,
   ExternalLink,
   Activity,
+  Home,
   KeyRound,
   Sprout,
 } from 'lucide-react';
@@ -74,39 +75,73 @@ export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   // Aggregate stats
-  const [totalPlots, setTotalPlots] = useState(0);
+  const [totalInventory, setTotalInventory] = useState(0);
   const [activeColoniesCount, setActiveColoniesCount] = useState(0);
   const [availableCount, setAvailableCount] = useState(0);
   const [bookedSoldCount, setBookedSoldCount] = useState(0);
+  const [categoryStats, setCategoryStats] = useState({
+    plot: { total: 0, available: 0 },
+    house: { total: 0, available: 0 },
+    rental: { total: 0, available: 0 },
+    agricultural: { total: 0, available: 0 },
+  });
 
   const loadDashboardData = useCallback(async () => {
     setIsLoading(true);
     try {
-      // 1. Fetch plots & colonies in parallel
-      const [plotsRes, coloniesRes] = await Promise.allSettled([
+      // 1. Fetch all 4 property categories & colonies in parallel
+      const [plotsRes, housesRes, rentalsRes, agriRes, coloniesRes] = await Promise.allSettled([
         plotsApi.listPlots({ limit: 100, sortBy: 'updatedAt', sortOrder: 'desc', category: 'plot' }),
+        plotsApi.listPlots({ limit: 100, sortBy: 'updatedAt', sortOrder: 'desc', category: 'house' }),
+        plotsApi.listPlots({ limit: 100, sortBy: 'updatedAt', sortOrder: 'desc', category: 'rental' }),
+        plotsApi.listPlots({ limit: 100, sortBy: 'updatedAt', sortOrder: 'desc', category: 'agricultural' }),
         coloniesApi.listColonies({ limit: 100 }),
       ]);
 
-      let fetchedPlots: Plot[] = [];
-      let fetchedColonies: Colony[] = [];
-
-      if (plotsRes.status === 'fulfilled') {
-        fetchedPlots = plotsRes.value.data || [];
-        setPlots(fetchedPlots.slice(0, 5)); // 5 most recent for the table
-
-        const total = plotsRes.value.meta?.total ?? fetchedPlots.length;
-        setTotalPlots(total);
-
-        const available = fetchedPlots.filter((p) => p.status === 'available').length;
-        const bookedSold = fetchedPlots.filter(
+      const extractCategory = (
+        res: PromiseSettledResult<Awaited<ReturnType<typeof plotsApi.listPlots>>>,
+        fallbackCategory: 'plot' | 'house' | 'rental' | 'agricultural'
+      ) => {
+        if (res.status !== 'fulfilled') {
+          return { items: [] as Plot[], total: 0, available: 0, bookedSold: 0 };
+        }
+        const items = (res.value.data || []).map((item) => ({
+          ...item,
+          category: item.category || fallbackCategory,
+        }));
+        const total = res.value.meta?.total ?? items.length;
+        const available = items.filter((p) => p.status === 'available').length;
+        const bookedSold = items.filter(
           (p) => p.status === 'sold' || p.status === 'reserved' || p.status === 'on_hold'
         ).length;
+        return { items, total, available, bookedSold };
+      };
 
-        setAvailableCount(available);
-        setBookedSoldCount(bookedSold);
-      }
+      const plotStats = extractCategory(plotsRes, 'plot');
+      const houseStats = extractCategory(housesRes, 'house');
+      const rentalStats = extractCategory(rentalsRes, 'rental');
+      const agriStats = extractCategory(agriRes, 'agricultural');
 
+      setCategoryStats({
+        plot: { total: plotStats.total, available: plotStats.available },
+        house: { total: houseStats.total, available: houseStats.available },
+        rental: { total: rentalStats.total, available: rentalStats.available },
+        agricultural: { total: agriStats.total, available: agriStats.available },
+      });
+
+      const combinedItems = [
+        ...plotStats.items,
+        ...houseStats.items,
+        ...rentalStats.items,
+        ...agriStats.items,
+      ].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+
+      setPlots(combinedItems.slice(0, 5));
+      setTotalInventory(plotStats.total + houseStats.total + rentalStats.total + agriStats.total);
+      setAvailableCount(plotStats.available + houseStats.available + rentalStats.available + agriStats.available);
+      setBookedSoldCount(plotStats.bookedSold + houseStats.bookedSold + rentalStats.bookedSold + agriStats.bookedSold);
+
+      let fetchedColonies: Colony[] = [];
       if (coloniesRes.status === 'fulfilled') {
         fetchedColonies = coloniesRes.value.data || [];
         setColonies(fetchedColonies);
@@ -196,8 +231,8 @@ export default function DashboardPage() {
       {/* Metrics Row */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
-          title="Total Plots"
-          value={isLoading ? '—' : totalPlots}
+          title="Total Inventory"
+          value={isLoading ? '—' : totalInventory}
           subtitle={`Across ${activeColoniesCount} active colonies`}
           icon={<Landmark className="h-5 w-5" />}
         />
@@ -211,8 +246,8 @@ export default function DashboardPage() {
           title="Available Inventory"
           value={isLoading ? '—' : availableCount}
           subtitle={
-            totalPlots > 0
-              ? `${Math.round((availableCount / totalPlots) * 100)}% of total inventory`
+            totalInventory > 0
+              ? `${Math.round((availableCount / totalInventory) * 100)}% of total inventory`
               : 'Ready for allocation'
           }
           icon={<CheckCircle2 className="h-5 w-5" />}
@@ -221,12 +256,79 @@ export default function DashboardPage() {
           title="Booked & Sold"
           value={isLoading ? '—' : bookedSoldCount}
           subtitle={
-            totalPlots > 0
-              ? `${Math.round((bookedSoldCount / totalPlots) * 100)}% allocated`
+            totalInventory > 0
+              ? `${Math.round((bookedSoldCount / totalInventory) * 100)}% allocated`
               : 'Inventory turnover'
           }
           icon={<Clock className="h-5 w-5" />}
         />
+      </div>
+
+      {/* Category-wise Inventory Breakdown */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Link
+          href="/plots"
+          className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs hover:border-slate-300 hover:shadow-xs transition-all"
+        >
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Plots</span>
+            <Landmark className="h-4 w-4 text-slate-500" />
+          </div>
+          <div className="mt-1 text-xl font-bold text-slate-900">
+            {isLoading ? '—' : categoryStats.plot.total}
+          </div>
+          <span className="text-[11px] text-emerald-700 font-medium">
+            {isLoading ? 'Loading...' : `${categoryStats.plot.available} available`}
+          </span>
+        </Link>
+
+        <Link
+          href="/houses"
+          className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs hover:border-slate-300 hover:shadow-xs transition-all"
+        >
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Houses &amp; Flats</span>
+            <Home className="h-4 w-4 text-blue-600" />
+          </div>
+          <div className="mt-1 text-xl font-bold text-slate-900">
+            {isLoading ? '—' : categoryStats.house.total}
+          </div>
+          <span className="text-[11px] text-emerald-700 font-medium">
+            {isLoading ? 'Loading...' : `${categoryStats.house.available} available`}
+          </span>
+        </Link>
+
+        <Link
+          href="/rentals"
+          className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs hover:border-slate-300 hover:shadow-xs transition-all"
+        >
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Rental Properties</span>
+            <KeyRound className="h-4 w-4 text-amber-600" />
+          </div>
+          <div className="mt-1 text-xl font-bold text-slate-900">
+            {isLoading ? '—' : categoryStats.rental.total}
+          </div>
+          <span className="text-[11px] text-emerald-700 font-medium">
+            {isLoading ? 'Loading...' : `${categoryStats.rental.available} available`}
+          </span>
+        </Link>
+
+        <Link
+          href="/agricultural"
+          className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs hover:border-slate-300 hover:shadow-xs transition-all"
+        >
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Agricultural Land</span>
+            <Sprout className="h-4 w-4 text-emerald-600" />
+          </div>
+          <div className="mt-1 text-xl font-bold text-slate-900">
+            {isLoading ? '—' : categoryStats.agricultural.total}
+          </div>
+          <span className="text-[11px] text-emerald-700 font-medium">
+            {isLoading ? 'Loading...' : `${categoryStats.agricultural.available} available`}
+          </span>
+        </Link>
       </div>
 
       {/* Two Column Section: Recent Plots Table + Quick Actions & Activity */}
@@ -236,9 +338,9 @@ export default function DashboardPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-4">
               <div>
-                <CardTitle>Recent Plot Inventory</CardTitle>
+                <CardTitle>Recent Inventory</CardTitle>
                 <CardDescription>
-                  Overview of your firm&apos;s most recently updated plots.
+                  Overview of your firm&apos;s most recently updated listings across all categories.
                 </CardDescription>
               </div>
               <Link href="/plots">
@@ -292,7 +394,10 @@ export default function DashboardPage() {
                       return (
                         <TableRow key={plot.id || plot._id || plot.plotRef}>
                           <TableCell className="font-semibold text-slate-900">
-                            {plot.plotRef || plot.plotId}
+                            <div>{plot.plotRef || plot.plotId || '—'}</div>
+                            <span className="text-[10px] font-medium capitalize text-slate-500">
+                              {plot.category || 'plot'}
+                            </span>
                           </TableCell>
                           <TableCell className="text-slate-600">
                             {colony?.name || '—'}

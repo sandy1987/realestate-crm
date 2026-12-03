@@ -29,9 +29,9 @@ const plotSchema = new mongoose.Schema(
 
     plotRef: {
       type: String,
-      required: [true, 'Plot identifier or reference number is required'],
       trim: true,
       maxlength: [60, 'Plot reference cannot exceed 60 characters'],
+      default: null,
     },
 
     colonyId: {
@@ -374,8 +374,11 @@ plotSchema.pre('save', function (next) {
   next();
 });
 
-// Compound indexes
-plotSchema.index({ firmId: 1, plotRef: 1 }, { unique: true });
+// Compound indexes (partial unique index allows multiple plots without a plotRef)
+plotSchema.index(
+  { firmId: 1, plotRef: 1 },
+  { unique: true, partialFilterExpression: { plotRef: { $type: 'string' } } }
+);
 plotSchema.index({ firmId: 1, colonyId: 1 });
 plotSchema.index({ firmId: 1, status: 1 });
 plotSchema.index({ firmId: 1, isActive: 1, createdAt: -1 });
@@ -429,8 +432,8 @@ plotSchema.methods.toSafeObject = function () {
 
   return {
     id: this._id.toString(),
-    plotId: this.plotRef,
-    plotRef: this.plotRef,
+    plotId: this.plotRef || null,
+    plotRef: this.plotRef || null,
     firmId: firmIdStr,
     firm,
     colonyId: this.colonyId ? this.colonyId.toString() : null,

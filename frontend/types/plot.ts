@@ -107,8 +107,8 @@ export interface PlotFirmSummary {
 export interface Plot {
   id: string;
   _id?: string;
-  plotId: string;
-  plotRef: string;
+  plotId: string | null;
+  plotRef: string | null;
   firmId: string;
   firm?: PlotFirmSummary | null;
   colonyId: string | null;
@@ -160,8 +160,8 @@ export interface Plot {
 }
 
 export interface CreatePlotInput {
-  plotRef: string;
-  plotId?: string;
+  plotRef?: string | null;
+  plotId?: string | null;
   colonyId?: string | null;
   plotDate?: string | null;
   size: number;
@@ -205,8 +205,8 @@ export interface CreatePlotInput {
 }
 
 export interface UpdatePlotInput {
-  plotRef?: string;
-  plotId?: string;
+  plotRef?: string | null;
+  plotId?: string | null;
   colonyId?: string | null;
   plotDate?: string | null;
   size?: number;

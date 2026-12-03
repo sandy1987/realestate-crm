@@ -103,7 +103,7 @@ export function WhatsAppShareModal({ open, onOpenChange, plot }: WhatsAppShareMo
               Share via WhatsApp
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-500">
-              Plot Reference: <span className="font-semibold text-slate-800">{plot.plotRef || plot.plotId}</span>
+              Plot Reference: <span className="font-semibold text-slate-800">{plot.plotRef || plot.plotId || '—'}</span>
             </DialogDescription>
           </div>
         </div>

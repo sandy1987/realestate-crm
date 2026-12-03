@@ -236,9 +236,7 @@ export function PlotFormModal({ open, onOpenChange, plot, onSuccess }: PlotFormM
     const errs: Record<string, string> = {};
     const trimmedRef = formData.plotRef.trim();
 
-    if (!trimmedRef) {
-      errs.plotRef = 'Plot reference / ID is required';
-    } else if (trimmedRef.length > 60) {
+    if (trimmedRef && trimmedRef.length > 60) {
       errs.plotRef = 'Plot reference cannot exceed 60 characters';
     }
 
@@ -327,7 +325,7 @@ export function PlotFormModal({ open, onOpenChange, plot, onSuccess }: PlotFormM
 
       if (isEditing && plot) {
         const payload: UpdatePlotInput = {
-          plotRef: formData.plotRef.trim(),
+          plotRef: formData.plotRef.trim() || null,
           category: plot.category || 'plot',
           colonyId: colonyIdValue,
           plotDate: plotDateValue,
@@ -348,7 +346,7 @@ export function PlotFormModal({ open, onOpenChange, plot, onSuccess }: PlotFormM
         await plotsApi.updatePlot(plot.id, payload);
       } else {
         const payload: CreatePlotInput = {
-          plotRef: formData.plotRef.trim(),
+          plotRef: formData.plotRef.trim() || null,
           category: 'plot',
           colonyId: colonyIdValue,
           plotDate: plotDateValue,
@@ -430,8 +428,8 @@ export function PlotFormModal({ open, onOpenChange, plot, onSuccess }: PlotFormM
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
             id="plot-ref"
-            label="Plot Reference / Number *"
-            placeholder="e.g. PLOT-A104"
+            label="Plot Reference / Number"
+            placeholder="e.g. PLOT-A104 (Optional)"
             value={formData.plotRef}
             onChange={(e) => {
               setFormData((prev) => ({ ...prev, plotRef: e.target.value }));
@@ -445,7 +443,6 @@ export function PlotFormModal({ open, onOpenChange, plot, onSuccess }: PlotFormM
             }}
             error={errors.plotRef}
             maxLength={60}
-            required
             autoFocus
           />
 
