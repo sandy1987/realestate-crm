@@ -82,10 +82,6 @@ export const createPlotSchema = z
       .optional()
       .nullable(),
     isActive: z.boolean().optional().default(true),
-  })
-  .refine((data) => data.plotId || data.plotRef, {
-    message: 'Either plotId or plotRef is required',
-    path: ['plotRef'],
   });
 
 export const updatePlotSchema = z.object({
