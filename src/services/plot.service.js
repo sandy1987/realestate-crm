@@ -222,7 +222,7 @@ export async function listPlots({ firmId, query = {}, user = null }) {
     // FIRM_ADMIN logic
     if (query.sourceScope === 'own') {
       filter.firmId = firmId;
-    } else if (query.sourceScope === 'partner' && accessibleFirmIds.length > 1) {
+    } else if (query.sourceScope === 'partner') {
       const partnerIds = accessibleFirmIds.filter((id) => id.toString() !== firmId.toString());
       filter.firmId = { $in: partnerIds };
     } else if (accessibleFirmIds.length > 1) {

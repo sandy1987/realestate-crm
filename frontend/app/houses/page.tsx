@@ -562,7 +562,7 @@ export default function HousesPage() {
                 return (
                   <TableRow key={prop.id}>
                     <TableCell>
-                      <div className="font-semibold text-slate-900">{prop.plotRef || prop.plotId}</div>
+                      <div className="font-semibold text-slate-900">{prop.plotRef || prop.plotId || '—'}</div>
                       {isExternalPartner && (
                         <div className="mt-0.5">
                           <span className="inline-flex items-center gap-1 text-[9px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded">

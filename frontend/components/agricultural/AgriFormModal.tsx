@@ -161,7 +161,9 @@ export function AgriFormModal({ open, onOpenChange, plot, onSuccess }: AgriFormM
 
   const validate = (): boolean => {
     const errs: Record<string, string> = {};
-    if (!formData.plotRef.trim()) errs.plotRef = 'Land reference / code is required';
+    if (formData.plotRef.trim().length > 60) {
+      errs.plotRef = 'Land reference cannot exceed 60 characters';
+    }
     if (!formData.rate.trim()) errs.rate = 'Price / Lease rate is required';
     if (!formData.size.trim()) {
       errs.size = 'Land area / size is required';
@@ -241,7 +243,7 @@ export function AgriFormModal({ open, onOpenChange, plot, onSuccess }: AgriFormM
 
       if (isEdit && plot) {
         const payload: UpdatePlotInput = {
-          plotRef: formData.plotRef.trim(),
+          plotRef: formData.plotRef.trim() || null,
           category: 'agricultural',
           listingType: formData.listingType,
           rate: finalRate,
@@ -266,7 +268,7 @@ export function AgriFormModal({ open, onOpenChange, plot, onSuccess }: AgriFormM
         await plotsApi.updatePlot(plot.id, payload);
       } else {
         const payload: CreatePlotInput = {
-          plotRef: formData.plotRef.trim(),
+          plotRef: formData.plotRef.trim() || null,
           category: 'agricultural',
           listingType: formData.listingType,
           rate: finalRate,
@@ -347,11 +349,12 @@ export function AgriFormModal({ open, onOpenChange, plot, onSuccess }: AgriFormM
 
           <Input
             id="agri-ref"
-            label="Land Identifier / Code *"
-            placeholder="e.g. AGRI-FARM-05"
+            label="Land Identifier / Code"
+            placeholder="e.g. AGRI-FARM-05 (Optional)"
             value={formData.plotRef}
             onChange={(e) => setFormData((prev) => ({ ...prev, plotRef: e.target.value }))}
             error={errors.plotRef}
+            maxLength={60}
             autoFocus
           />
 

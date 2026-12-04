@@ -74,7 +74,7 @@ export function HouseDetailsModal({
             </div>
             <div>
               <DialogTitle className="text-xl font-bold text-slate-900">
-                {plot.plotRef || plot.plotId}
+                {plot.plotRef || plot.plotId || '—'}
               </DialogTitle>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">

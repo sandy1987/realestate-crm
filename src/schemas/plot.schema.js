@@ -161,6 +161,7 @@ export const queryPlotSchema = z.object({
   bhk: z.string().trim().optional(),
   advisorId: z.string().trim().optional(),
   createdBy: z.string().trim().optional(),
+  sourceScope: z.enum(['all', 'own', 'partner']).optional(),
 });
 
 export default {

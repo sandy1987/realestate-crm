@@ -54,7 +54,7 @@ export function RentalDetailsModal({
             </div>
             <div>
               <DialogTitle className="text-xl font-bold text-slate-900">
-                {plot.plotRef || plot.plotId}
+                {plot.plotRef || plot.plotId || '—'}
               </DialogTitle>
               <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                 Rental Listing

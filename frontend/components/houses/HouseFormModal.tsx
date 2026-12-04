@@ -276,7 +276,9 @@ export function HouseFormModal({ open, onOpenChange, plot, onSuccess }: HouseFor
 
   const validate = (): boolean => {
     const errs: Record<string, string> = {};
-    if (!formData.plotRef.trim()) errs.plotRef = 'House / Flat number or reference is required';
+    if (formData.plotRef.trim().length > 60) {
+      errs.plotRef = 'Reference cannot exceed 60 characters';
+    }
     if (!formData.size || isNaN(Number(formData.size)) || Number(formData.size) <= 0) {
       errs.size = 'Valid built-up area is required';
     }
@@ -297,7 +299,7 @@ export function HouseFormModal({ open, onOpenChange, plot, onSuccess }: HouseFor
       const parsedRate = isNaN(numRate) ? formData.rate.trim() : numRate;
 
       const payload = {
-        plotRef: formData.plotRef.trim(),
+        plotRef: formData.plotRef.trim() || null,
         colonyId: formData.colonyId || null,
         category: 'house' as const,
         houseType: formData.houseType,
@@ -411,12 +413,12 @@ export function HouseFormModal({ open, onOpenChange, plot, onSuccess }: HouseFor
         {/* Row 2: Reference & Colony / Sector */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
-            label="House / Flat No. or Reference *"
-            placeholder="e.g. Flat 402, House #14, Villa A-3"
+            label="House / Flat No. or Reference"
+            placeholder="e.g. Flat 402, House #14, Villa A-3 (Optional)"
             value={formData.plotRef}
             onChange={(e) => setFormData((prev) => ({ ...prev, plotRef: e.target.value }))}
             error={errors.plotRef}
-            required
+            maxLength={60}
           />
 
           <div>

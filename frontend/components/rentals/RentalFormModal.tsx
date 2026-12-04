@@ -151,7 +151,9 @@ export function RentalFormModal({ open, onOpenChange, plot, onSuccess }: RentalF
 
   const validate = (): boolean => {
     const errs: Record<string, string> = {};
-    if (!formData.plotRef.trim()) errs.plotRef = 'Property reference / code is required';
+    if (formData.plotRef.trim().length > 60) {
+      errs.plotRef = 'Property reference cannot exceed 60 characters';
+    }
     if (!formData.rate.trim()) errs.rate = 'Monthly rent is required';
     if (!formData.size.trim()) {
       errs.size = 'Property area / size is required';
@@ -233,7 +235,7 @@ export function RentalFormModal({ open, onOpenChange, plot, onSuccess }: RentalF
 
       if (isEdit && plot) {
         const payload: UpdatePlotInput = {
-          plotRef: formData.plotRef.trim(),
+          plotRef: formData.plotRef.trim() || null,
           category: 'rental',
           rentalType: formData.rentalType,
           rate: finalRate,
@@ -257,7 +259,7 @@ export function RentalFormModal({ open, onOpenChange, plot, onSuccess }: RentalF
         await plotsApi.updatePlot(plot.id, payload);
       } else {
         const payload: CreatePlotInput = {
-          plotRef: formData.plotRef.trim(),
+          plotRef: formData.plotRef.trim() || null,
           category: 'rental',
           rentalType: formData.rentalType,
           rate: finalRate,
@@ -325,11 +327,12 @@ export function RentalFormModal({ open, onOpenChange, plot, onSuccess }: RentalF
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
             id="rental-ref"
-            label="Property Identifier / Code *"
-            placeholder="e.g. RENT-FLAT-102 or SHOP-B12"
+            label="Property Identifier / Code"
+            placeholder="e.g. RENT-FLAT-102 or SHOP-B12 (Optional)"
             value={formData.plotRef}
             onChange={(e) => setFormData((prev) => ({ ...prev, plotRef: e.target.value }))}
             error={errors.plotRef}
+            maxLength={60}
             autoFocus
           />
 
